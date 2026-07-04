@@ -39,7 +39,7 @@ ollama pull gemma4:12b
 
 MCPedia works out of the box with **Ollama**. Install Ollama first, start it, and pull the two models above before running `mcpedia index` or `mcpedia ask` with the default configuration. OpenAI, Anthropic, and Gemini are optional alternatives you can enable later in `.rag/config.yaml`.
 
-`qwen3-embedding:8b` is accuracy-oriented and can be heavy. Lower-resource alternatives are shown in [Embedding model choices](#embedding-model-choices).
+`qwen3-embedding:8b` is accuracy-oriented and can be heavy.
 
 ---
 
