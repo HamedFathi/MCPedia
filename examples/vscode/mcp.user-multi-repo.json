@@ -1,0 +1,22 @@
+{
+  "servers": {
+    "myKnowledgeBase": {
+      "type": "stdio",
+      "command": "mcpedia",
+      "args": ["mcp", "C:\\Projects\\MyKnowledgeBase"],
+      "cwd": "C:\\Projects\\MyKnowledgeBase"
+    },
+    "billingApiKnowledge": {
+      "type": "stdio",
+      "command": "mcpedia",
+      "args": ["mcp", "C:\\Projects\\BillingApi"],
+      "cwd": "C:\\Projects\\BillingApi"
+    },
+    "productDocsKnowledge": {
+      "type": "stdio",
+      "command": "mcpedia",
+      "args": ["mcp", "C:\\Projects\\ProductDocs"],
+      "cwd": "C:\\Projects\\ProductDocs"
+    }
+  }
+}

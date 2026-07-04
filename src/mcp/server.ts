@@ -1,0 +1,195 @@
+import path from "node:path";
+import { McpServer } from "@modelcontextprotocol/server";
+import { StdioServerTransport } from "@modelcontextprotocol/server/stdio";
+import * as z from "zod/v4";
+import type { Config } from "../config/schema.js";
+import type { RagPaths } from "../core/paths.js";
+import { runSearch } from "../rag/searcher.js";
+import { buildTree } from "../tree/tree.js";
+import { LanceStore } from "../store/lance.js";
+import { logger } from "../core/logger.js";
+import { toError } from "../core/errors.js";
+import { APP_VERSION } from "../core/version.js";
+
+export interface McpPresentation {
+  serverInfo: {
+    name: string;
+    title: string;
+    description: string;
+    version: string;
+  };
+  instructions: string;
+  projectName: string;
+  responseHeader: string;
+  toolPrefix: string;
+  toolNames: {
+    search: string;
+    tree: string;
+  };
+}
+
+/**
+ * Resolve the identity advertised to MCP clients. Existing configurations that
+ * only set `mcp.name` remain valid; project-aware display metadata is derived
+ * from the current repository when optional fields are omitted.
+ */
+export function buildMcpPresentation(paths: RagPaths, cfg: Config): McpPresentation {
+  const projectName = path.basename(paths.root) || "project";
+  const title = cfg.mcp.title ?? `${projectName} Knowledge`;
+  const description =
+    cfg.mcp.description ??
+    `Hybrid semantic search and directory navigation for the indexed ${projectName} project.`;
+  const configuredPrefix = cfg.mcp.toolNamePrefix === "auto" ? cfg.mcp.name : cfg.mcp.toolNamePrefix;
+  const toolPrefix = normalizeToolPrefix(configuredPrefix);
+  const toolNames = cfg.mcp.namespaceTools
+    ? { search: `${toolPrefix}_search`, tree: `${toolPrefix}_tree` }
+    : { search: "search", tree: "tree" };
+  const identityInstructions =
+    `This MCP server is "${title}" with protocol ID "${cfg.mcp.name}". ` +
+    `Its trace-visible tools are "${toolNames.search}" and "${toolNames.tree}". ` +
+    `It contains only the indexed files for the ${projectName} project. ` +
+    `Use ${toolNames.search} for code or documentation content and ${toolNames.tree} for repository structure. ` +
+    "When several MCPedia servers are connected, do not mix this project's results with another repository.";
+  const instructions = cfg.mcp.instructions
+    ? `${cfg.mcp.instructions}\n\n${identityInstructions}`
+    : identityInstructions;
+
+  return {
+    serverInfo: {
+      name: cfg.mcp.name,
+      title,
+      description,
+      version: APP_VERSION,
+    },
+    instructions,
+    projectName,
+    toolPrefix,
+    toolNames,
+    responseHeader:
+      `Project: ${title}\n` +
+      `MCP server ID: ${cfg.mcp.name}\n` +
+      `MCP tool prefix: ${toolPrefix}`,
+  };
+}
+
+/** Convert a configured server ID into a stable, trace-friendly MCP tool prefix. */
+export function normalizeToolPrefix(value: string): string {
+  const normalized = value
+    .trim()
+    .replace(/([a-z0-9])([A-Z])/g, "$1_$2")
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, "_")
+    .replace(/^_+|_+$/g, "")
+    .slice(0, 96);
+  return normalized || "mcpedia";
+}
+
+/**
+ * Each server is scoped to one directory's .rag, so many can be registered
+ * side by side (e.g. per-repo in VS Code) without collision.
+ */
+export async function startMcpServer(paths: RagPaths, cfg: Config): Promise<void> {
+  // Fail fast (to stderr) if this directory hasn't been indexed.
+  const validationStore = await LanceStore.open(paths, cfg);
+  validationStore.close();
+
+  const presentation = buildMcpPresentation(paths, cfg);
+  const server = new McpServer(presentation.serverInfo, {
+    instructions: presentation.instructions,
+  });
+
+  if (cfg.mcp.tools.search) {
+    server.registerTool(
+      presentation.toolNames.search,
+      {
+        title: `Search ${presentation.serverInfo.title}`,
+        description:
+          `Hybrid vector + full-text search over ${presentation.serverInfo.title}. ` +
+          `Trace name: "${presentation.toolNames.search}". ` +
+          `MCP server: "${presentation.serverInfo.name}"; project: "${presentation.projectName}".`,
+        inputSchema: z.object({
+          query: z.string().describe("Natural-language or keyword query."),
+          topK: z.number().int().positive().max(50).optional().describe("Maximum results."),
+        }),
+      },
+      async ({ query, topK }) => {
+        const hits = await runSearch(paths, cfg, query, topK ?? cfg.mcp.maxResults);
+        const body = hits.length
+          ? hits
+              .map(
+                (hit, index) =>
+                  `#${index + 1} ${hit.path}:${hit.startLine}-${hit.endLine}` +
+                  `${hit.symbol ? ` (${hit.symbol})` : ""} [score ${hit.score.toFixed(3)}]\n${hit.text}`,
+              )
+              .join("\n\n---\n\n")
+          : "No matches.";
+        return {
+          content: [
+            {
+              type: "text",
+              text: `${presentation.responseHeader}\nMCP tool: ${presentation.toolNames.search}\n\n${body}`,
+            },
+          ],
+        };
+      },
+    );
+  }
+
+  if (cfg.mcp.tools.tree) {
+    server.registerTool(
+      presentation.toolNames.tree,
+      {
+        title: `Browse ${presentation.serverInfo.title} tree`,
+        description:
+          `Show a live directory tree for ${presentation.serverInfo.title}, honoring ignore rules. ` +
+          `Trace name: "${presentation.toolNames.tree}". ` +
+          `MCP server: "${presentation.serverInfo.name}"; project: "${presentation.projectName}". ` +
+          "folderPath accepts a project-relative path or an absolute path inside the project. It defaults to the project root; maxDepth defaults to unlimited.",
+        inputSchema: z.object({
+          folderPath: z
+            .string()
+            .trim()
+            .min(1)
+            .optional()
+            .describe("Project-relative or absolute folder inside the indexed project. Omit or use '.' for the project root."),
+          maxDepth: z
+            .number()
+            .int()
+            .nonnegative()
+            .optional()
+            .describe("Maximum levels below folderPath. Omit for unlimited depth."),
+          showAbsolutePaths: z
+            .boolean()
+            .optional()
+            .describe("When true, print the full absolute path for every tree entry."),
+        }),
+      },
+      async ({ folderPath, maxDepth, showAbsolutePaths }) => {
+        const tree = await buildTree(paths.root, cfg.files, {
+          folderPath,
+          maxDepth,
+          showAbsolutePaths,
+        });
+        return {
+          content: [
+            {
+              type: "text",
+              text: `${presentation.responseHeader}\nMCP tool: ${presentation.toolNames.tree}\n\n${tree}`,
+            },
+          ],
+        };
+      },
+    );
+  }
+
+  const transport = new StdioServerTransport();
+  await server.connect(transport);
+  logger.info(
+    `MCP server "${presentation.serverInfo.title}" (${presentation.serverInfo.name}) ready on stdio for ${paths.root}; tools: ${Object.values(presentation.toolNames).join(", ")}`,
+  );
+
+  // Keep the process alive; log unexpected shutdowns to stderr.
+  process.on("SIGINT", () => process.exit(0));
+  process.on("SIGTERM", () => process.exit(0));
+  process.on("uncaughtException", (error) => logger.error(toError(error).message));
+}

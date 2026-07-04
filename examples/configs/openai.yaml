@@ -1,0 +1,22 @@
+# OpenAI embeddings + OpenAI answers.
+# Set OPENAI_API_KEY before indexing or asking.
+embedding:
+  provider: openai            # Cloud embedding provider.
+  model: text-embedding-3-small # Example larger model: text-embedding-3-large.
+  dimension: 1536             # Example reduced dimensions are supported by text-embedding-3 models.
+  baseUrl: null               # null uses OpenAI's official endpoint; gateway example: https://gateway.example/v1.
+  apiKey: null               # Set inline here or leave null to use the provider environment variable.
+
+llm:
+  provider: openai            # Uses the official OpenAI Responses API.
+  model: gpt-5-mini           # Replace with a model available to your account.
+  baseUrl: null               # null uses the official endpoint.
+  apiKey: null               # Set inline here or leave null to use the provider environment variable.
+  maxTokens: 8192             # Example shorter limit: 2048.
+  maxRetries: 3               # Example disable retries: 0.
+
+mcp:
+  name: openai-project-knowledge # Example: product-api-knowledge.
+  title: OpenAI Project Knowledge # Human-readable label.
+  namespaceTools: true        # Prefixes tool names for traces.
+  toolNamePrefix: auto        # Example explicit prefix: product_api.

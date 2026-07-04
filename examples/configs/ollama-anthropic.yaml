@@ -1,0 +1,24 @@
+# Local embeddings + Anthropic answers.
+# Set ANTHROPIC_API_KEY before running `mcpedia ask`.
+embedding:
+  provider: ollama            # Repository indexing stays local.
+  model: qwen3-embedding:8b     # Install with: ollama pull qwen3-embedding:8b.
+  dimension: 4096             # Qwen3 Embedding 8B full output dimension.
+  baseUrl: http://localhost:11434 # Example remote Ollama: http://server:11434.
+  apiKey: null               # Set inline here or leave null to use the provider environment variable.
+  batchSize: 8                # Lower to 2 or 4 on memory-constrained systems.
+  timeoutMs: 180000           # Increase to 300000 for slow CPU-only indexing.
+
+llm:
+  provider: anthropic         # Anthropic supports generation, not embeddings.
+  model: claude-sonnet-4-5    # Replace with another model available to your account.
+  baseUrl: null               # null uses Anthropic's official endpoint.
+  apiKey: null               # Set inline here or leave null to use the provider environment variable.
+  maxTokens: 8192             # Example shorter answer limit: 4096.
+  maxRetries: 3               # Example disable retries: 0.
+
+mcp:
+  name: mixed-project-knowledge # Example unique protocol ID.
+  title: Mixed Provider Project # Human-readable client label.
+  namespaceTools: true        # Distinguishes tools when many MCPs are connected.
+  toolNamePrefix: auto        # Example explicit prefix: payments_api.

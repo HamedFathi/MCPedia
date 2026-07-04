@@ -1,0 +1,29 @@
+# Fully local example: Ollama embeddings + Ollama answers.
+embedding:
+  provider: ollama            # Local provider. Alternative cloud example: openai.
+  model: qwen3-embedding:8b     # Install with: ollama pull qwen3-embedding:8b.
+  dimension: 4096             # Qwen3 Embedding 8B full output dimension.
+  baseUrl: http://localhost:11434 # Example remote Ollama: http://192.168.1.20:11434.
+  apiKey: null               # Set inline here or leave null to use the provider environment variable.
+  batchSize: 8                # Lower to 2 or 4 on memory-constrained systems.
+  timeoutMs: 180000           # Increase to 300000 for slow CPU-only indexing.
+
+llm:
+  provider: ollama            # Keeps questions and retrieved context local.
+  model: gemma4:12b           # Install with: ollama pull gemma4:12b.
+  baseUrl: http://localhost:11434 # Use the same remote URL when Ollama runs elsewhere.
+  apiKey: null               # Set inline here or leave null to use the provider environment variable.
+  maxTokens: 8192             # Example shorter answers: 2048.
+
+chunking:
+  chunkSize: 2024             # Example smaller chunks: 1024.
+  chunkOverlap: 256           # Example smaller overlap: 128.
+  codeAware: true             # false disables Tree-sitter.
+
+mcp:
+  name: my-knowledge-base  # Change to a unique ID, for example: billing-api-knowledge.
+  title: MyKnowledgeBase # Change to a meaningful label, for example: Billing API Knowledge.
+  description: Search and inspect this project's indexed code and documentation. # Explain what this server contains.
+  instructions: Use this server only for questions about this project. # Tell the AI when to use it.
+  namespaceTools: true        # Produces trace-visible, project-specific tool names.
+  toolNamePrefix: auto        # Example explicit prefix: billing_backend.

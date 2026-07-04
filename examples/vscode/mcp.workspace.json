@@ -1,0 +1,11 @@
+{
+  "servers": {
+    "projectKnowledge": {
+      "type": "stdio",
+      "command": "mcpedia",
+      "args": ["mcp", "${workspaceFolder}"],
+      "cwd": "${workspaceFolder}",
+      "envFile": "${workspaceFolder}/.env"
+    }
+  }
+}

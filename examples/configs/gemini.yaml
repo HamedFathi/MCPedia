@@ -1,0 +1,23 @@
+# Gemini embeddings + Gemini answers.
+# Set GEMINI_API_KEY or GOOGLE_API_KEY before indexing or asking.
+embedding:
+  provider: gemini            # Google Gemini embedding SDK.
+  model: gemini-embedding-001 # Replace only with a supported embedding model.
+  dimension: 768              # Common example; Gemini also supports other documented dimensions.
+  baseUrl: null               # null uses Google's official endpoint.
+  apiKey: null               # Set inline here or leave null to use the provider environment variable.
+  batchSize: 16               # Smaller example because MCPedia sends one Gemini embed call per text.
+
+llm:
+  provider: gemini            # Google Gemini generation SDK.
+  model: gemini-2.5-flash     # Example higher-capability model: gemini-2.5-pro.
+  baseUrl: null               # null uses Google's official endpoint.
+  apiKey: null               # Set inline here or leave null to use the provider environment variable.
+  maxTokens: 8192             # Example shorter answer limit: 2048.
+  maxRetries: 3               # Example disable retries: 0.
+
+mcp:
+  name: gemini-project-knowledge # Example: product-docs-knowledge.
+  title: Gemini Project Knowledge # Human-readable label.
+  namespaceTools: true        # Makes trace names project-specific.
+  toolNamePrefix: auto        # Example explicit prefix: product_docs.
