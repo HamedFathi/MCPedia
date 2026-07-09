@@ -67,10 +67,12 @@ files:
     - "**/*"                  # Default: consider every file below the project root.
   exclude:                    # Recommended low-signal/generated/secret paths. Remove a pattern when its content matters.
 ${renderDefaultExcludeYaml()}
-  extensions: []              # [] = all detected text files. Example allow-list: [".cs", ".csproj", ".md", ".json"].
+  extensions: []              # [] = all detected text files plus supported documents. Example: [".cs", ".md", ".pdf", ".docx"].
+                               # Supported documents are included even with a code/text allow-list; use exclude to opt out.
   respectGitignore: true      # true follows nested .gitignore files. Example false also indexes Git-ignored files.
   followSymlinks: false       # Example true follows linked files; use carefully to avoid cycles/outside content.
-  maxFileSizeBytes: 1000000   # Skip larger files. 1000000 is about 1 MB; example 10 MB: 10000000.
+  maxFileSizeBytes: 1000000   # Skip larger non-document files. 1000000 is about 1 MB.
+  documentMaxFileSizeBytes: 50000000 # Skip larger PDF/Office files. 50000000 is about 50 MB.
 
 chunking:
   chunkSize: 2024             # Target maximum tokens per chunk. Example for smaller, precise chunks: 1024.

@@ -8,6 +8,6 @@ export interface Chunk {
 export interface FileChunks {
   relPath: string;
   language: string; // grammar name or "text"
-  strategy: "tree-sitter" | "text";
+  strategy: "tree-sitter" | "text" | "document";
   chunks: Chunk[];
 }

@@ -4,6 +4,7 @@ import { globby, isGitIgnored } from "globby";
 import type { FilesConfig } from "../config/schema.js";
 import { RAG_DIR } from "../core/paths.js";
 import { logger } from "../core/logger.js";
+import { isSupportedDocumentExtension } from "./documentText.js";
 
 export interface DiscoveredFile {
   absPath: string;
@@ -47,7 +48,11 @@ export async function discoverFiles(root: string, files: FilesConfig): Promise<D
     }
 
     const ext = path.extname(rel).toLowerCase();
-    if (allow.size > 0 && !allow.has(ext)) continue;
+    const isDocument = isSupportedDocumentExtension(ext);
+    // Document files are intentionally allowed even when a code/text extension
+    // allow-list is configured, because many existing MCPedia configs use
+    // extensions as a source-code filter. Use files.exclude to opt out of docs.
+    if (allow.size > 0 && !allow.has(ext) && !isDocument) continue;
 
     const abs = path.join(root, rel);
     let size = 0;
@@ -56,11 +61,12 @@ export async function discoverFiles(root: string, files: FilesConfig): Promise<D
     } catch {
       continue;
     }
-    if (size > files.maxFileSizeBytes) {
-      logger.debug(`skip (too large: ${size}b): ${rel}`);
+    const maxSize = isDocument ? files.documentMaxFileSizeBytes : files.maxFileSizeBytes;
+    if (size > maxSize) {
+      logger.debug(`skip (too large: ${size}b > ${maxSize}b): ${rel}`);
       continue;
     }
-    if (isBinary(abs)) {
+    if (isBinary(abs) && !isDocument) {
       logger.debug(`skip (binary): ${rel}`);
       continue;
     }

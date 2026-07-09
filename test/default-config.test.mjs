@@ -25,6 +25,8 @@ test("generated config is complete, valid, example-driven, and intentionally gen
   assert.equal(config.embedding.apiKey, undefined);
   assert.equal(config.llm.apiKey, undefined);
   assert.equal(config.search.createVectorIndexThreshold, 256);
+  assert.equal(config.files.maxFileSizeBytes, 1000000);
+  assert.equal(config.files.documentMaxFileSizeBytes, 50000000);
   assert.equal(config.store.path, "store.lance");
   assert.equal(config.store.tableName, "chunks");
   for (const pattern of [
@@ -50,7 +52,7 @@ test("generated config is complete, valid, example-driven, and intentionally gen
     "llm.provider", "llm.model", "llm.baseUrl", "llm.apiKey", "llm.temperature", "llm.maxTokens",
     "llm.timeoutMs", "llm.maxRetries",
     "files.include", "files.exclude", "files.extensions", "files.respectGitignore", "files.followSymlinks",
-    "files.maxFileSizeBytes",
+    "files.maxFileSizeBytes", "files.documentMaxFileSizeBytes",
     "chunking.chunkSize", "chunking.chunkOverlap", "chunking.encoding", "chunking.codeAware",
     "chunking.separators", "chunking.languageOverrides",
     "search.topK", "search.overfetch", "search.createVectorIndexThreshold",
@@ -83,7 +85,9 @@ test("generated config is complete, valid, example-driven, and intentionally gen
   assert.match(yaml, /A non-empty list REPLACES the built-in list/);
   assert.match(yaml, /- "\\n\\n"/);
   assert.match(yaml, /Final character fallback/);
-  assert.match(yaml, /Example allow-list: \["\.cs", "\.csproj", "\.md", "\.json"\]/);
+  assert.match(yaml, /supported documents/);
+  assert.match(yaml, /documentMaxFileSizeBytes/);
+  assert.match(yaml, /Example: \["\.cs", "\.md", "\.pdf", "\.docx"\]/);
   assert.match(yaml, /Example explicit trace prefix: billing_backend/);
   assert.match(yaml, /low-signal ignore metadata/);
   assert.match(yaml, /Generated dependency lockfiles/);

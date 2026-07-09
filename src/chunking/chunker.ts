@@ -2,6 +2,11 @@ import { readFileSync } from "node:fs";
 import type { ChunkingConfig } from "../config/schema.js";
 import type { DiscoveredFile } from "../files/walker.js";
 import { classifyFile } from "../files/languages.js";
+import {
+  documentLanguageForExtension,
+  extractDocumentText,
+  isSupportedDocumentExtension,
+} from "../files/documentText.js";
 import { Tokenizer } from "./tokenizer.js";
 import { RecursiveTextSplitter } from "./recursiveTextSplitter.js";
 import { getParserFor } from "./treeSitterLoader.js";
@@ -24,18 +29,22 @@ export class Chunker {
   }
 
   async chunkFile(file: DiscoveredFile): Promise<FileChunks | null> {
+    const isDocument = isSupportedDocumentExtension(file.ext);
     let source: string;
     try {
-      source = readFileSync(file.absPath, "utf8");
+      source = isDocument ? await extractDocumentText(file) : readFileSync(file.absPath, "utf8");
     } catch (e) {
-      logger.warn(`Could not read ${file.relPath}: ${toError(e).message}`);
+      const action = isDocument ? "extract text from" : "read";
+      logger.warn(`Could not ${action} ${file.relPath}: ${toError(e).message}`);
       return null;
     }
     if (source.trim().length === 0) return null;
 
-    const kind = await classifyFile(file.relPath, source, this.cfg.languageOverrides);
+    const kind = isDocument
+      ? { type: "text" as const }
+      : await classifyFile(file.relPath, source, this.cfg.languageOverrides);
 
-    if (kind.type === "code" && this.cfg.codeAware) {
+    if (!isDocument && kind.type === "code" && this.cfg.codeAware) {
       const parser = await getParserFor(kind.language);
       if (parser) {
         try {
@@ -62,8 +71,8 @@ export class Chunker {
     }));
     return {
       relPath: file.relPath,
-      language: kind.type === "code" ? kind.language : "text",
-      strategy: "text",
+      language: isDocument ? documentLanguageForExtension(file.ext) : kind.type === "code" ? kind.language : "text",
+      strategy: isDocument ? "document" : "text",
       chunks,
     };
   }

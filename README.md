@@ -12,7 +12,8 @@ The name **MCPedia** means **MCP + Encyclopedia**: a local, repository-scoped en
 
 - **Local repository index** stored under `.rag/store.lance`.
 - **Syntax-aware code chunks** with Tree-sitter for supported languages.
-- **Recursive token-aware splitting** for Markdown, prose, unsupported files, and oversized code sections.
+- **Recursive token-aware splitting** for Markdown, prose, extracted PDF/Office text, unsupported files, and oversized code sections.
+- **PDF and Office/OpenDocument ingestion** for `.pdf`, `.docx`, `.pptx`, `.xlsx`, `.odt`, `.ods`, `.odp`, and `.rtf` files, with optional LibreOffice-powered fallback for legacy `.doc`, `.ppt`, and `.xls`.
 - **Hybrid retrieval** with vector search, full-text search, and reciprocal-rank reranking.
 - **Official AI SDKs** for Ollama, OpenAI, Anthropic, and Gemini where supported.
 - **MCP stdio server** with unique repository-specific tool names for clean traces.
@@ -483,6 +484,18 @@ files:
   respectGitignore: true
   followSymlinks: false
   maxFileSizeBytes: 1000000
+  documentMaxFileSizeBytes: 50000000
+```
+
+`extensions: []` indexes all detected text files plus supported document files. Supported document formats are extracted to plain text before chunking: `.pdf`, `.docx`, `.docm`, `.dotx`, `.dotm`, `.pptx`, `.pptm`, `.ppsx`, `.ppsm`, `.potx`, `.potm`, `.xlsx`, `.xlsm`, `.xltx`, `.xltm`, `.odt`, `.ott`, `.ods`, `.ots`, `.odp`, `.otp`, and `.rtf`. Legacy binary Office files `.doc`, `.ppt`, and `.xls` are also detected and are extracted when LibreOffice or `soffice` is installed and available on `PATH`.
+
+Supported document files are still discovered when `files.extensions` contains a code/text allow-list, so an existing config like `[".cs", ".md"]` will not accidentally hide PowerPoint files. Use `files.exclude` to opt out of document folders or file patterns.
+
+```yaml
+files:
+  extensions: [".cs", ".csproj", ".md", ".json"]
+  maxFileSizeBytes: 1000000
+  documentMaxFileSizeBytes: 50000000
 ```
 
 Why MCPedia excludes metadata and generated files by default:
@@ -490,6 +503,7 @@ Why MCPedia excludes metadata and generated files by default:
 - `.gitignore`, lockfiles, build output, logs, source maps, and local secrets are usually low-signal for code understanding;
 - excluding them reduces embedding cost, index size, and noisy results;
 - `.env.example remains indexable` because it is often useful documentation;
+- PDF and Office files use `documentMaxFileSizeBytes`, so common multi-megabyte decks and manuals are not skipped by the smaller source-code size limit;
 - The `.gitignore` file itself is not embedded, but its rules are still applied when `respectGitignore: true`;
 - Every exclusion is visible in `.rag/config.yaml` and is removable.
 
@@ -1139,7 +1153,7 @@ files:
 - Do not commit `.rag/`.
 - Do not commit real API keys in YAML.
 - `.env`, private keys, and local credentials are excluded by default.
-- Cloud providers receive only text sent for embeddings or generation according to your provider configuration.
+- Cloud providers receive only text sent for embeddings or generation according to your provider configuration, including text extracted from PDF or Office files when those files are indexed.
 - MCP clients can call tools, so register only repositories you are comfortable exposing to that client.
 
 ---

@@ -42,10 +42,11 @@ export const filesSchema = z.object({
   exclude: z
     .array(z.string())
     .default([...DEFAULT_FILE_EXCLUDES]),
-  extensions: z.array(z.string()).default([]), // empty = allow all text files
+  extensions: z.array(z.string()).default([]), // empty = allow all text files; supported docs are always included unless excluded
   respectGitignore: z.boolean().default(true),
   followSymlinks: z.boolean().default(false),
   maxFileSizeBytes: z.number().int().positive().default(1_000_000),
+  documentMaxFileSizeBytes: z.number().int().positive().default(50_000_000),
 });
 
 export const chunkingSchema = z

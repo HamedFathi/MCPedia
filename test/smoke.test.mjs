@@ -11,7 +11,7 @@ test("configuration defaults are complete", () => {
   const config = configSchema.parse({});
   assert.equal(config.embedding.provider, "ollama");
   assert.equal(config.llm.provider, "ollama");
-  assert.equal(APP_VERSION, "0.2.20");
+  assert.equal(APP_VERSION, "1.1.0");
   assert.equal(config.chunking.chunkSize, 2024);
   assert.equal(config.chunking.chunkOverlap, 256);
   assert.equal(config.llm.model, "gemma4:12b");

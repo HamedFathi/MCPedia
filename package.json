@@ -1,6 +1,6 @@
 {
     "name": "mcpedia",
-    "version": "1.0.0",
+    "version": "1.1.0",
     "description": "Local codebase RAG and MCP server for searchable, traceable repository knowledge.",
     "type": "module",
     "engines": {
@@ -36,8 +36,11 @@
         "apache-arrow": "^18.0.0",
         "commander": "^13.0.0",
         "globby": "^14.1.0",
+        "jszip": "^3.10.1",
+        "mammoth": "^1.12.0",
         "ollama": "^0.6.3",
         "openai": "^6.45.0",
+        "pdf-parse": "^2.4.5",
         "picocolors": "^1.1.1",
         "tiktoken": "^1.0.20",
         "yaml": "^2.7.0",
