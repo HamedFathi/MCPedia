@@ -275,7 +275,7 @@
   - Regression test: test/grammars-command.test.mjs "grammars --detect reports the grammar that indexing uses for MCPedia-mapped project files" | BH-20261223a-H08-02.patch
   - RED: cc9c85ce49f83266d0da67cc2d477cfaff360313, node --test test/grammars-command.test.mjs, exit 1 and 1, same deep-equal mismatch
 
-- [ ] BH-20261223a-H08-03
+- [x] BH-20261223a-H08-03
   - Description: Files the pack recognizes by exact name (Dockerfile, Makefile, .gitignore) are recognized only at the project root. The pack matches these names against the whole string passed to it, and MCPedia passes the relative path, so services/api/Dockerfile or src/Makefile is indexed as language "text" with text splitting rather than as dockerfile or make.
   - Location: src/chunking/treeSitterLoader.ts, detectLanguageForFile (pack.detectLanguage(normalizedPath))
   - Contract: src/files/languages.ts classifyFile doc comment: classification uses the pack's path/extension/shebang catalog and "automatically covers every grammar known by the installed pack"; README: supported code files are parsed with Tree-sitter. A file's folder does not change its language.

@@ -142,7 +142,9 @@ export async function detectLanguageForFile(
 
   if (PLAIN_TEXT_EXTENSIONS.has(ext)) return null;
 
-  const detected = pack.detectLanguage(normalizedPath);
+  // The pack matches names such as Dockerfile only against the whole string it is given.
+  const detected =
+    pack.detectLanguage(normalizedPath) ?? pack.detectLanguage(path.posix.basename(normalizedPath));
   if (detected) return canonicalLanguageName(detected);
 
   const shebangLanguage = pack.detectLanguageFromContent(source);
