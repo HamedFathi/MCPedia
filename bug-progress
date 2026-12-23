@@ -195,7 +195,7 @@
   - Regression test: test/spreadsheet-empty-cells.test.mjs "xlsx text keeps the value of a cell that follows a styled empty cell" | C:/Users/hamed/AppData/Local/Temp/claude/s/171132671896/scratchpad/bh/art/h04/BH-20261223a-H04-01.patch
   - RED: cc9c85ce49f83266d0da67cc2d477cfaff360313; node --test --test-name-pattern "xlsx text keeps the value of a cell that follows a styled empty cell" test/spreadsheet-empty-cells.test.mjs; exit codes 1 and 1; same AssertionError both runs (output C:/Users/hamed/AppData/Local/Temp/claude/s/171132671896/scratchpad/bh/art/h04/BH-20261223a-H04-01.red1.txt, .red2.txt)
 
-- [ ] BH-20261223a-H04-02
+- [x] BH-20261223a-H04-02
   - Description: Workbooks whose SpreadsheetML elements carry a namespace prefix (<x:sheet>, <x:row>, <x:c>, <x:si>) extract to an empty string, and Chunker.chunkFile then returns null without a warning, so the whole file is silently missing from the index. Confirmed with a real file saved by ClosedXML 0.105.1 (art/h04/gen/closedxml.xlsx, not needed by the test).
   - Location: src/files/documentText.ts:235 readWorkbookSheets, readSharedStrings, extractWorksheetRows, firstXmlTagText (unprefixed tag regexes); silent drop at src/chunking/chunker.ts chunkFile
   - Contract: README: .xlsx/.xlsm/.xltx/.xltm are extracted to plain text; XML Namespaces: the prefix has no meaning, and ClosedXML writes x: on every element

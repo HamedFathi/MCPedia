@@ -261,7 +261,9 @@ async function readSharedStrings(zip: JSZip): Promise<string[]> {
   const xml = await zip.file("xl/sharedStrings.xml")?.async("string");
   if (!xml) return [];
 
-  return [...xml.matchAll(/<si(?:\s[^>]*)?>([\s\S]*?)<\/si>/gi)].map((match) => extractXmlText(match[1] ?? ""));
+  return [...xml.matchAll(/<(?:[\w.-]+:)?si(?:\s[^>]*)?>([\s\S]*?)<\/(?:[\w.-]+:)?si>/gi)].map((match) =>
+    extractXmlText(match[1] ?? ""),
+  );
 }
 
 async function readWorkbookSheets(zip: JSZip): Promise<Array<{ name: string; path: string }>> {
@@ -271,7 +273,7 @@ async function readWorkbookSheets(zip: JSZip): Promise<Array<{ name: string; pat
   const relsXml = await zip.file("xl/_rels/workbook.xml.rels")?.async("string");
   const rels = new Map<string, string>();
   if (relsXml) {
-    for (const match of relsXml.matchAll(/<Relationship\b([^>]*)\/>/gi)) {
+    for (const match of relsXml.matchAll(/<(?:[\w.-]+:)?Relationship\b([^>]*)\/>/gi)) {
       const attrs = parseXmlAttributes(match[1] ?? "");
       const id = attrs.get("Id");
       const target = attrs.get("Target");
@@ -280,7 +282,7 @@ async function readWorkbookSheets(zip: JSZip): Promise<Array<{ name: string; pat
   }
 
   const sheets: Array<{ name: string; path: string }> = [];
-  for (const match of workbookXml.matchAll(/<sheet\b([^>]*)\/>/gi)) {
+  for (const match of workbookXml.matchAll(/<(?:[\w.-]+:)?sheet\b([^>]*)\/>/gi)) {
     const attrs = parseXmlAttributes(match[1] ?? "");
     const name = attrs.get("name") ?? `Sheet ${sheets.length + 1}`;
     const relId = attrs.get("r:id") ?? attrs.get("id");
@@ -295,9 +297,9 @@ async function readWorkbookSheets(zip: JSZip): Promise<Array<{ name: string; pat
 
 function extractWorksheetRows(xml: string, sharedStrings: string[]): string[] {
   const rows: string[] = [];
-  for (const rowMatch of xml.matchAll(/<row\b[^>]*>([\s\S]*?)<\/row>/gi)) {
+  for (const rowMatch of xml.matchAll(/<(?:[\w.-]+:)?row\b[^>]*>([\s\S]*?)<\/(?:[\w.-]+:)?row>/gi)) {
     const cells: string[] = [];
-    for (const cellMatch of (rowMatch[1] ?? "").matchAll(/<c\b([^>]*)>([\s\S]*?)<\/c>/gi)) {
+    for (const cellMatch of (rowMatch[1] ?? "").matchAll(/<(?:[\w.-]+:)?c\b([^>]*)>([\s\S]*?)<\/(?:[\w.-]+:)?c>/gi)) {
       const attrs = parseXmlAttributes(cellMatch[1] ?? "");
       const body = cellMatch[2] ?? "";
       const value = extractCellValue(attrs.get("t"), body, sharedStrings);
@@ -313,16 +315,16 @@ function extractCellValue(type: string | undefined, body: string, sharedStrings:
   if (type === "s") {
     const indexText = firstXmlTagText(body, "v");
     const index = Number.parseInt(indexText, 10);
-    return Number.isInteger(index) ? (sharedStrings[index] ?? "") : "";
+    return Number.isInteger(index) ? (sharedStrings[index] ?? "").trim() : "";
   }
-  if (type === "inlineStr") return extractXmlText(body);
+  if (type === "inlineStr") return extractXmlText(body).trim();
 
   const value = firstXmlTagText(body, "v") || firstXmlTagText(body, "t");
   return decodeXmlEntities(value).trim();
 }
 
 function firstXmlTagText(xml: string, tag: string): string {
-  const match = new RegExp(`<${tag}(?:\\s[^>]*)?>([\\s\\S]*?)<\\/${tag}>`, "i").exec(xml);
+  const match = new RegExp(`<(?:[\\w.-]+:)?${tag}(?:\\s[^>]*)?>([\\s\\S]*?)<\\/(?:[\\w.-]+:)?${tag}>`, "i").exec(xml);
   return match ? decodeXmlEntities(match[1] ?? "") : "";
 }
 
