@@ -117,3 +117,12 @@ test("partly non-Latin names stay distinct and valid while ASCII names keep thei
   assert.equal(presentationFor({ name: "a".repeat(200) }).toolPrefix, "a".repeat(96));
   assert.equal(presentationFor({ name: "---" }).toolPrefix, "mcpedia");
 });
+
+test("response header claims no tool prefix when namespacing is disabled", () => {
+  const paths = resolveRagPaths(path.resolve("fixtures/payments"));
+  const config = configSchema.parse({ mcp: { name: "paymentsKnowledge", namespaceTools: false } });
+  const { responseHeader, toolNames } = buildMcpPresentation(paths, config);
+
+  assert.equal(toolNames.search, "search");
+  assert.doesNotMatch(responseHeader, /MCP tool prefix: payments_knowledge/);
+});

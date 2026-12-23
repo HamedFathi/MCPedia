@@ -80,8 +80,8 @@ export function buildMcpPresentation(paths: RagPaths, cfg: Config): McpPresentat
     enabledTools,
     responseHeader:
       `Project: ${title}\n` +
-      `MCP server ID: ${cfg.mcp.name}\n` +
-      `MCP tool prefix: ${toolPrefix}`,
+      `MCP server ID: ${cfg.mcp.name}` +
+      (cfg.mcp.namespaceTools ? `\nMCP tool prefix: ${toolPrefix}` : ""),
   };
 }
 

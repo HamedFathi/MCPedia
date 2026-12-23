@@ -465,7 +465,7 @@
   - Regression test: test/mcp-tool-errors.test.mjs "MCP tree tool error tells the client how to pick a valid folder" | BH-20261223a-H16-03.patch
   - RED: cc9c85ce49f83266d0da67cc2d477cfaff360313, node --test --test-name-pattern "MCP tree tool error tells the client how to pick a valid folder" test/mcp-tool-errors.test.mjs, exits 1 and 1, both runs: input did not match /Use a relative path such as `src`/
 
-- [ ] BH-20261223a-H16-04
+- [x] BH-20261223a-H16-04
   - Description: With namespaceTools: false the header of every tool result still reports an 'MCP tool prefix' that no tool uses, pointing the model at names such as payments_knowledge_search that do not exist.
   - Location: src/mcp/server.ts buildMcpPresentation (responseHeader)
   - Contract: Output contradicts its own label: the header states the MCP tool prefix while the tools are registered unprefixed as search and tree; src/config/defaults.ts:114 ties the prefixed names to namespaceTools: true
