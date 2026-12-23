@@ -9,7 +9,7 @@ import { runSearch } from "../rag/searcher.js";
 import { buildTree } from "../tree/tree.js";
 import { LanceStore } from "../store/lance.js";
 import { logger } from "../core/logger.js";
-import { toError } from "../core/errors.js";
+import { isMcpediaError, toError } from "../core/errors.js";
 import { APP_VERSION } from "../core/version.js";
 
 export interface McpPresentation {
@@ -101,6 +101,14 @@ export function normalizeToolPrefix(value: string): string {
   return `${normalized.slice(0, 40) || "mcpedia"}_${hash}`;
 }
 
+/** The SDK sends only `message` to the client, so the hint has to be part of it. */
+function rethrowWithHint(error: unknown): never {
+  if (isMcpediaError(error) && error.hint) {
+    throw new Error(`${error.message}\n${error.hint}`, { cause: error });
+  }
+  throw error;
+}
+
 /**
  * Each server is scoped to one directory's .rag, so many can be registered
  * side by side (e.g. per-repo in VS Code) without collision.
@@ -130,7 +138,7 @@ export async function startMcpServer(paths: RagPaths, cfg: Config): Promise<void
         }),
       },
       async ({ query, topK }) => {
-        const hits = await runSearch(paths, cfg, query, topK ?? cfg.mcp.maxResults);
+        const hits = await runSearch(paths, cfg, query, topK ?? cfg.mcp.maxResults).catch(rethrowWithHint);
         const body = hits.length
           ? hits
               .map(
@@ -186,7 +194,7 @@ export async function startMcpServer(paths: RagPaths, cfg: Config): Promise<void
           folderPath,
           maxDepth,
           showAbsolutePaths,
-        });
+        }).catch(rethrowWithHint);
         return {
           content: [
             {
