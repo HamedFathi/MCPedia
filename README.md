@@ -1078,12 +1078,14 @@ mcpedia index
 
 ### `mcpedia: command not found`
 
-Check global npm binaries:
+Check the global npm folder and packages:
 
 ```powershell
-npm bin -g
+npm prefix -g
 npm list -g --depth=0
 ```
+
+The `mcpedia` command shims sit directly in the `npm prefix -g` folder on Windows and in its `bin` subfolder elsewhere. That location must be on your `PATH`.
 
 Reinstall:
 

@@ -616,7 +616,7 @@
   - Regression test: test/mcp-root-selection.test.mjs "mcp serves the positional root when --root names another project" | BH-20261223a-H20-02.patch
   - RED: cc9c85ce49f83266d0da67cc2d477cfaff360313, node --test test/mcp-root-selection.test.mjs, exit 1 and 1, same strictEqual mismatch: actual <temp>/option, expected <temp>/positional
 
-- [ ] BH-20261223a-H20-03
+- [x] BH-20261223a-H20-03
   - Description: (Low) The README troubleshooting step for "command not found" tells users to run npm bin -g, which was removed in npm 9 and does not exist in the npm shipped with any supported Node version, so the first diagnostic step errors.
   - Location: README.md:1082
   - Contract: README Requirements and package.json engines need Node 22.12 or newer, which bundles npm 10 or newer; the README presents the command as working.

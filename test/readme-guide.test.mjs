@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { spawnSync } from "node:child_process";
 import fs from "node:fs";
 import test from "node:test";
 
@@ -48,5 +49,14 @@ test("README JSON configuration examples are valid JSON", () => {
   for (const block of blocks) {
     const line = readme.slice(0, block.index).split("\n").length;
     assert.doesNotThrow(() => JSON.parse(block[1]), `JSON example at README line ${line} must parse`);
+  }
+});
+
+test("README npm commands exist in the installed npm", () => {
+  const commands = new Set([...readme.matchAll(/^npm ([a-z]+)\b/gm)].map((match) => match[1]));
+  assert.ok(commands.size > 0);
+  for (const command of commands) {
+    const result = spawnSync(`npm ${command} --help`, { shell: true, encoding: "utf8" });
+    assert.equal(result.status, 0, `npm ${command}: ${result.stderr}`);
   }
 });
