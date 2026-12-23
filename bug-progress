@@ -545,7 +545,7 @@
   - Regression test: test/index-summary.test.mjs "index summary counts only the files that contributed chunks" | BH-20261223a-H15-02.patch
   - RED: cc9c85ce49f83266d0da67cc2d477cfaff360313, node --test test/index-summary.test.mjs, exits 1 and 1, both actual "Indexed 1 chunks from 3 files", expected "Indexed 1 chunks from 1 files". One earlier run was discarded: the child process got "fetch failed" from the local server, cause unknown, not reproduced in 10 later runs.
 
-- [ ] BH-20261223a-H15-03
+- [x] BH-20261223a-H15-03
   - Description: Low. With store.path pointing outside .rag but inside the project (for example ../search-index), every rebuild after the first embeds LanceDB's own transaction and version files and returns them as search results.
   - Location: src/rag/indexer.ts:19, runIndex (discovers files without excluding paths.storeDir(cfg.store.path)); only .rag is always ignored in src/files/walker.ts:16
   - Contract: Config comment for store.path: "Path relative to .rag", with no restriction to children. README "mcpedia index" step 2: "skip binary, oversized, generated, secret, and low-signal files". The index must not contain its own database files.

@@ -1,4 +1,5 @@
 import { randomUUID } from "node:crypto";
+import path from "node:path";
 import type { Config } from "../config/schema.js";
 import type { RagPaths } from "../core/paths.js";
 import { discoverFiles } from "../files/walker.js";
@@ -17,7 +18,11 @@ export interface IndexResult {
 /** Full pipeline: discover → chunk → embed → store (from scratch). */
 export async function runIndex(paths: RagPaths, cfg: Config): Promise<IndexResult> {
   logger.info(`Discovering files under ${paths.root} …`);
-  const files = await discoverFiles(paths.root, cfg.files);
+  const discovered = await discoverFiles(paths.root, cfg.files);
+  const storeDir = paths.storeDir(cfg.store.path);
+  // A store at or above the project root contains the project, so skip only its table there.
+  const ownDir = isInside(paths.root, storeDir) ? path.join(storeDir, `${cfg.store.tableName}.lance`) : storeDir;
+  const files = discovered.filter((file) => !isInside(file.absPath, ownDir));
   if (files.length === 0) {
     throw new McpediaError("No indexable files found.", {
       hint: "Check files.include / files.extensions / files.exclude in config.yaml.",
@@ -69,4 +74,9 @@ export async function runIndex(paths: RagPaths, cfg: Config): Promise<IndexResul
   }
 
   return { files: indexedFiles, chunks: totalChunks };
+}
+
+function isInside(target: string, dir: string): boolean {
+  const rel = path.relative(dir, target);
+  return rel !== ".." && !rel.startsWith(`..${path.sep}`) && !path.isAbsolute(rel);
 }
