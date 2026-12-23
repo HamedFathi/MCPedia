@@ -395,7 +395,7 @@
   - Regression test: test/rtf-table-cells.test.mjs "RTF table cells and page breaks keep neighboring words separate" | BH-20261223a-H03-05.patch
   - RED: cc9c85ce49f83266d0da67cc2d477cfaff360313, node --test --test-name-pattern "RTF table cells and page breaks keep neighboring words separate" test/rtf-table-cells.test.mjs, exits 1 and 1, same output: AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal: | + actual - expected | [ | +   'NameAgeBob42', | +   'onetwo' | -   'Name', | -   'Age',
 
-- [ ] BH-20261223a-H03-06
+- [x] BH-20261223a-H03-06
   - Description: Group braces become spaces and raw line wraps in the RTF source become newlines, so a word whose runs differ in formatting, as Word commonly emits, is split and cannot be matched.
   - Location: src/files/documentText.ts:318-327 extractRtfText (line 326)
   - Contract: README.md:490 says supported document formats (this one listed) 'are extracted to plain text before chunking'; RTF 1.9.1 braces only scope formatting, and unescaped CR/LF in the source are ignored.

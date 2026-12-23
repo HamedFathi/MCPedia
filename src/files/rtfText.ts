@@ -13,6 +13,9 @@ const SKIPPED_DESTINATIONS = new Set([
   "shprslt",
 ]);
 
+/** Kept destinations whose text is separate from the text around them. */
+const SEPARATE_DESTINATIONS = /^(?:footnote|shptxt|(?:header|footer)[lrf]?)$/;
+
 /** Control words that stand for text or end a line or cell. \pard is absent: it only resets formatting. */
 const TEXT_WORDS = new Map([
   ["par", "\n"],
@@ -61,9 +64,9 @@ function codePageDecoder(codePage: number): TextDecoder {
 /** Extract the body text of an RTF document. Malformed input yields best-effort text and never throws. */
 export function extractRtfText(rtf: Buffer): string {
   const source = rtf.toString("latin1");
-  const token = /(\\\*\s*)?\\([a-z]+)(-?\d+)? ?|\\'([\da-f]{2})|\\([^])|([{}])|([^\\{}]+)/gi;
-  const stack: Array<{ skipped: boolean; uc: number }> = [];
-  let group = { skipped: false, uc: 1 };
+  const token = /(\\\*\s*)?\\([a-z]+)(-?\d+)? ?|\\'([\da-f]{2})|\\([^])|([{}])|([^\\{}\r\n]+)/gi;
+  const stack: Array<{ skipped: boolean; uc: number; end: string }> = [];
+  let group = { skipped: false, uc: 1, end: "" };
   let out = "";
   // Characters still to drop: the ANSI fallback that follows a \uN escape.
   let fallback = 0;
@@ -81,8 +84,9 @@ export function extractRtfText(rtf: Buffer): string {
     if (word || brace) flush();
     if (brace === "{") {
       stack.push(group);
-      group = { ...group };
+      group = { ...group, end: "" };
     } else if (brace) {
+      out += group.end;
       group = stack.pop() ?? group;
     }
     // Raw \bin data may contain braces, so step over it even in skipped groups.
@@ -91,7 +95,6 @@ export function extractRtfText(rtf: Buffer): string {
 
     if (brace) {
       fallback = 0;
-      out += " ";
     } else if (word === "u") {
       const code = Number(param ?? 0);
       // Values above 32767 are written as negatives; fromCharCode wraps them back.
@@ -105,6 +108,7 @@ export function extractRtfText(rtf: Buffer): string {
     } else if (word) {
       // \shpinst is the one starred destination that wraps body text (text boxes).
       if (SKIPPED_DESTINATIONS.has(word) || (starred && word !== "shpinst")) group.skipped = true;
+      else if (SEPARATE_DESTINATIONS.test(word)) out += group.end = "\n";
       else if (word === "uc") group.uc = Math.max(0, Number(param ?? 1));
       else if (word === "ansicpg") decoder = codePageDecoder(Number(param));
       else out += TEXT_WORDS.get(word) ?? "";
