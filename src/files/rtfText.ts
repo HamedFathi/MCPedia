@@ -13,6 +13,32 @@ const SKIPPED_DESTINATIONS = new Set([
   "shprslt",
 ]);
 
+/** Control words that stand for text or end a line or cell. \pard is absent: it only resets formatting. */
+const TEXT_WORDS = new Map([
+  ["par", "\n"],
+  ["line", "\n"],
+  ["row", "\n"],
+  ["nestrow", "\n"],
+  ["sect", "\n"],
+  ["page", "\n"],
+  ["column", "\n"],
+  ["cell", "\t"],
+  ["nestcell", "\t"],
+  ["tab", "\t"],
+  ["emspace", " "],
+  ["enspace", " "],
+  ["qmspace", " "],
+  ["lquote", "\u2018"],
+  ["rquote", "\u2019"],
+  ["ldblquote", "\u201c"],
+  ["rdblquote", "\u201d"],
+  ["endash", "\u2013"],
+  ["emdash", "\u2014"],
+  ["bullet", "\u2022"],
+  ["zwnj", "\u200c"],
+  ["zwj", "\u200d"],
+]);
+
 /** \ansicpg values, other than Windows 1250-1258, that TextDecoder supports under another name. */
 const CODE_PAGES = new Map([
   [866, "ibm866"],
@@ -79,10 +105,9 @@ export function extractRtfText(rtf: Buffer): string {
     } else if (word) {
       // \shpinst is the one starred destination that wraps body text (text boxes).
       if (SKIPPED_DESTINATIONS.has(word) || (starred && word !== "shpinst")) group.skipped = true;
-      else if (word === "par" || word === "pard" || word === "line") out += "\n";
       else if (word === "uc") group.uc = Math.max(0, Number(param ?? 1));
       else if (word === "ansicpg") decoder = codePageDecoder(Number(param));
-      else if (word === "tab") out += "\t";
+      else out += TEXT_WORDS.get(word) ?? "";
     } else if (hex) {
       bytes += String.fromCharCode(Number.parseInt(hex, 16));
     } else if (symbol === "\\" || symbol === "{" || symbol === "}") {
@@ -91,6 +116,9 @@ export function extractRtfText(rtf: Buffer): string {
       bytes += " ";
     } else if (symbol === "_") {
       bytes += "-";
+    } else if (symbol === "\n" || symbol === "\r") {
+      // An escaped line end is another spelling of \par.
+      bytes += "\n";
     }
   }
 

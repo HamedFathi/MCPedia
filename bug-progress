@@ -385,7 +385,7 @@
   - Regression test: test/empty-answer-hint.test.mjs "an answer that hits maxTokens before any text fails with an actionable hint" | BH-20261223a-H12-03.patch
   - RED: cc9c85ce49f83266d0da67cc2d477cfaff360313, node --test test/empty-answer-hint.test.mjs, exits 1 and 1, both "expected a hint with the failure, got only: OpenAI returned an empty text response."
 
-- [ ] BH-20261223a-H03-05
+- [x] BH-20261223a-H03-05
   - Description: \cell, \row, \page and \sect are deleted together with their delimiter space, so table cells and text around page breaks fuse into one token (NameAgeBob42). Text-bearing words such as \rquote and \emdash are dropped by the same rule.
   - Location: src/files/documentText.ts:318-327 extractRtfText (line 324)
   - Contract: README.md:490 says supported document formats (this one listed) 'are extracted to plain text before chunking'; RTF 1.9.1 \cell and \row end a cell and row, \page is a page break. Other extractors in this file separate cells.
