@@ -1,7 +1,7 @@
 import { type Dirent, readdir, readFileSync, statSync } from "node:fs";
 import { realpath } from "node:fs/promises";
 import path from "node:path";
-import { globby, isGitIgnored } from "globby";
+import { globby, isIgnoredByIgnoreFiles } from "globby";
 import type { FilesConfig } from "../config/schema.js";
 import { RAG_DIR } from "../core/paths.js";
 import { logger } from "../core/logger.js";
@@ -20,6 +20,13 @@ type ReaddirCallback = (error: NodeJS.ErrnoException | null, entries: Dirent[]) 
 const ALWAYS_IGNORE = [`**/${RAG_DIR}/**`, "**/.git/**"];
 
 /**
+ * An exclude for whole directories with literal names. It cannot hide a
+ * .gitignore whose rules matter; a wildcard directory name could.
+ * shortcut: other excludes are still searched for rules, widen if link cycles in them are slow.
+ */
+const LITERAL_DIRECTORY_EXCLUDE = /^(?:\*\*\/)?(?:(?!\.gitignore\/)\.?\w[\w.-]*\/)+\*\*$/;
+
+/**
  * Discover files honoring include/exclude globs, an extension allow-list,
  * and .gitignore (globby reads nested .gitignore files when `gitignore` is on).
  */
@@ -32,10 +39,19 @@ export async function discoverFiles(root: string, files: FilesConfig): Promise<D
   // rules, so discovery and result filtering must remain separate operations.
   // This search does not know files.exclude, so it only records directories it
   // cannot list; the file search below still fails on any that it has to open.
+  // globby never follows links for a pattern named exactly ".gitignore", so when
+  // links are followed the same name is also searched for as a wildcard, outside
+  // excluded directories, whose link cycles could keep that search from ending.
+  const linkedRules = files.followSymlinks ? ["**/.gitignor[e]"] : [];
+  const linkedExcludes = files.followSymlinks
+    ? files.exclude.filter((pattern) => LITERAL_DIRECTORY_EXCLUDE.test(pattern))
+    : [];
   const unlisted = new Map<string, Error>();
   const isIgnoredByGit = files.respectGitignore
-    ? await isGitIgnored({
+    ? await isIgnoredByIgnoreFiles(linkedRules, {
         cwd: root,
+        gitignore: true,
+        ignore: linkedExcludes,
         fs: {
           readdir: ((dir: string, options: { withFileTypes: true }, done: ReaddirCallback) => {
             readdir(dir, options, (error, entries) => {

@@ -154,3 +154,20 @@ test("discovery skips an unreadable directory that files.exclude excludes", {
     fs.rmSync(root, { recursive: true, force: true });
   }
 });
+
+test("discovery applies a nested .gitignore inside a followed directory link", async () => {
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), "mcpedia-discovery-"));
+  const shared = fs.mkdtempSync(path.join(os.tmpdir(), "mcpedia-shared-"));
+  try {
+    write(shared, ".gitignore", "private.txt\n");
+    write(shared, "public.ts", "export const answer = 42;\n");
+    write(shared, "private.txt", "not for indexing\n");
+    fs.symlinkSync(shared, path.join(root, "shared"), "junction");
+
+    const files = await discoverFiles(root, filesSchema.parse({ followSymlinks: true }));
+    assert.deepEqual(files.map((file) => file.relPath), ["shared/public.ts"]);
+  } finally {
+    fs.rmSync(root, { recursive: true, force: true });
+    fs.rmSync(shared, { recursive: true, force: true });
+  }
+});

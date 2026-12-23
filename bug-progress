@@ -305,7 +305,7 @@
   - Regression test: test/file-discovery.test.mjs, "discovery skips an unreadable directory that files.exclude excludes" | BH-20261223a-H01-02.patch
   - RED: cc9c85ce49f83266d0da67cc2d477cfaff360313, node --test --test-name-pattern "discovery skips an unreadable directory that files.exclude excludes" test/file-discovery.test.mjs, exit codes 1 and 1, both runs: EPERM: operation not permitted, scandir <temp root>/pgdata
 
-- [ ] BH-20261223a-H01-03
+- [x] BH-20261223a-H01-03
   - Description: With followSymlinks true, files ignored by a nested .gitignore inside a linked directory are discovered, and so would be sent to the embedding provider.
   - Location: src/files/walker.ts:29 discoverFiles, isGitIgnored in globby 17 never searches directory links for .gitignore, while the globby call at line 31 follows them
   - Contract: src/config/defaults.ts:72-73, respectGitignore true follows nested .gitignore files and followSymlinks true follows linked files
