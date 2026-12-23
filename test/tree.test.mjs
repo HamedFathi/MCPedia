@@ -102,3 +102,24 @@ test(
     }
   },
 );
+
+test("tree lists the contents of a linked folder when followSymlinks includes that folder in discovery", async () => {
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), "mcpedia-tree-linked-"));
+  try {
+    fs.mkdirSync(path.join(root, "vault", "docs"), { recursive: true });
+    fs.writeFileSync(path.join(root, "vault", "docs", "guide.md"), "# Guide\n");
+    fs.symlinkSync(path.join(root, "vault", "docs"), path.join(root, "docs"), "junction");
+    const following = filesSchema.parse({
+      respectGitignore: false,
+      followSymlinks: true,
+      exclude: ["vault/**"],
+    });
+    assert.match(await buildTree(root, following), /docs\/\n.*guide\.md/);
+
+    const output = await buildTree(root, following, { folderPath: "docs" });
+
+    assert.match(output, /guide\.md/);
+  } finally {
+    fs.rmSync(root, { recursive: true, force: true });
+  }
+});

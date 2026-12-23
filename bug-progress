@@ -575,7 +575,7 @@
   - Regression test: test/tree.test.mjs "tree shows only the files discovered for indexing under a configured extension allow-list" | BH-20261223a-H17-02.patch (in C:/Users/hamed/AppData/Local/Temp/claude/s/171132671896/scratchpad/bh/art/h17)
   - RED: cc9c85ce49f83266d0da67cc2d477cfaff360313, node --test --test-name-pattern "tree shows only the files discovered for indexing under a configured extension allow-list" test/tree.test.mjs, exit 1 and 1, both: input was expected to not match /styles\.css/
 
-- [ ] BH-20261223a-H17-03
+- [x] BH-20261223a-H17-03
   - Description: With followSymlinks: true, a linked folder that the root tree lists cannot be browsed: the scope is replaced by the link target, whose path is then used as the discovery prefix. If the target is excluded the folder is shown as empty; if the target is outside the root (probe only, not in the test) the request is rejected as outside the project, though its files are indexed. Severity Low.
   - Location: src/tree/tree.ts resolveScope (candidateReal used for relativePath) and buildTree prefix filter
   - Contract: config comment 'followSymlinks: true follows linked files'; README: tree uses the same discovery rules as indexing and accepts a project-relative folder. The proven case stays inside the project, so the README outside-path rejection does not apply; whether outside targets should open is a design decision

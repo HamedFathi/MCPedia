@@ -2,7 +2,7 @@ import { realpathSync, statSync } from "node:fs";
 import path from "node:path";
 import type { FilesConfig } from "../config/schema.js";
 import { McpediaError, toError } from "../core/errors.js";
-import { discoverFiles } from "../files/walker.js";
+import { discoverFiles, type DiscoveredFile } from "../files/walker.js";
 
 interface TreeNode {
   children: Map<string, TreeNode>;
@@ -20,8 +20,9 @@ export interface TreeOptions {
 
 interface ResolvedTreeScope {
   rootPath: string;
-  absolutePath: string;
   relativePath: string;
+  /** Requested path below the root with links kept, or undefined when it does not pass through the root. */
+  linkedPath: string | undefined;
 }
 
 /** Render a directory tree honoring the same discovery and ignore rules as indexing. */
@@ -33,7 +34,12 @@ export async function buildTree(
   const scope = resolveScope(root, options.folderPath);
   const discovered = await discoverFiles(scope.rootPath, { ...files, extensions: [] });
   const treeRoot: TreeNode = { children: new Map(), isFile: false };
-  const prefix = scope.relativePath ? `${scope.relativePath}/` : "";
+  // Discovery reports files behind a followed link under the link's path, not its target's.
+  const relativePath =
+    (files.followSymlinks && scope.linkedPath && findDiscoveredFolder(discovered, scope.linkedPath)) ||
+    scope.relativePath;
+  const absolutePath = path.join(scope.rootPath, relativePath);
+  const prefix = relativePath ? `${relativePath}/` : "";
 
   for (const file of discovered) {
     const normalized = file.relPath.replaceAll("\\", "/");
@@ -55,13 +61,13 @@ export async function buildTree(
 
   const lines: string[] = [
     `Project root: ${scope.rootPath}`,
-    `Tree path: ${scope.absolutePath}`,
+    `Tree path: ${absolutePath}`,
     "",
   ];
   const label = options.showAbsolutePaths
-    ? scope.absolutePath
-    : scope.relativePath
-      ? `${scope.relativePath}/`
+    ? absolutePath
+    : relativePath
+      ? `${relativePath}/`
       : ".";
   lines.push(label);
   render(
@@ -70,7 +76,7 @@ export async function buildTree(
     lines,
     0,
     options.maxDepth,
-    scope.absolutePath,
+    absolutePath,
     options.showAbsolutePaths ?? false,
   );
   if (treeRoot.children.size === 0) lines.push("└── (empty, ignored, or no matching files)");
@@ -83,7 +89,8 @@ function resolveScope(root: string, requested: string | undefined): ResolvedTree
     const requestedPath = path.resolve(rootReal, requested?.trim() || ".");
     // Only the native variant returns on-disk letter case and long names, which discovery also reports.
     const candidateReal = realpathSync.native(requestedPath);
-    const relative = path.relative(realpathSync.native(root), candidateReal);
+    const rootNative = realpathSync.native(root);
+    const relative = path.relative(rootNative, candidateReal);
 
     if (relative === ".." || relative.startsWith(`..${path.sep}`) || path.isAbsolute(relative)) {
       throw new McpediaError("The requested tree folder is outside the indexed project root.", {
@@ -96,8 +103,8 @@ function resolveScope(root: string, requested: string | undefined): ResolvedTree
 
     return {
       rootPath: rootReal,
-      absolutePath: path.join(rootReal, relative),
       relativePath: relative.split(path.sep).join("/"),
+      linkedPath: pathBelowRoot(rootNative, requestedPath),
     };
   } catch (error) {
     if (error instanceof McpediaError) throw error;
@@ -106,6 +113,26 @@ function resolveScope(root: string, requested: string | undefined): ResolvedTree
       cause: toError(error),
     });
   }
+}
+
+/** Relative path below the nearest ancestor that is the root, however the root is spelled. */
+function pathBelowRoot(rootNative: string, requestedPath: string): string | undefined {
+  for (let folder = requestedPath; ; folder = path.dirname(folder)) {
+    if (realpathSync.native(folder) === rootNative) return path.relative(folder, requestedPath);
+    if (folder === path.dirname(folder)) return undefined;
+  }
+}
+
+/** Find a folder among the discovered files and return it as discovery spells it. */
+function findDiscoveredFolder(discovered: DiscoveredFile[], folder: string): string | undefined {
+  for (const { relPath } of discovered) {
+    // path.relative ignores letter case on Windows.
+    const below = path.relative(folder, relPath);
+    if (below && below !== ".." && !below.startsWith(`..${path.sep}`)) {
+      return relPath.slice(0, -below.length - 1);
+    }
+  }
+  return undefined;
 }
 
 function render(
