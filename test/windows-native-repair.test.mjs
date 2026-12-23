@@ -1,5 +1,10 @@
 import assert from "node:assert/strict";
+import { spawnSync } from "node:child_process";
+import { cp, mkdir, mkdtemp, readFile, readdir, rm, writeFile } from "node:fs/promises";
+import os from "node:os";
+import path from "node:path";
 import test from "node:test";
+import { fileURLToPath } from "node:url";
 
 import {
   ensureTreeSitterWindowsBindingReady,
@@ -86,3 +91,58 @@ test("automatic repair is a no-op outside Windows x64", () => {
   assert.equal(report.status, "not-applicable");
   assert.equal(report.patchedFiles.length, 0);
 });
+
+test(
+  "doctor does not claim a patch was applied when an unpatched binding lacks a runtime DLL",
+  { skip: process.platform !== "win32" || process.arch !== "x64" },
+  async () => {
+    const repo = fileURLToPath(new URL("../", import.meta.url));
+    const root = await mkdtemp(path.join(os.tmpdir(), "mcpedia-doctor-"));
+    try {
+      const pack = "node_modules/@xberg-io/tree-sitter-language-pack";
+      const binary = "ts-pack-core-node.win32-x64-msvc.node";
+      await mkdir(path.join(root, pack), { recursive: true });
+      await writeFile(path.join(root, "package.json"), JSON.stringify({ type: "module" }));
+      await cp(path.join(repo, "dist"), path.join(root, "dist"), { recursive: true });
+      await cp(path.join(repo, "node_modules/picocolors"), path.join(root, "node_modules/picocolors"), {
+        recursive: true,
+      });
+      for (const file of ["package.json", "index.js", "index.mjs", "binding.cjs"]) {
+        await cp(path.join(repo, pack, file), path.join(root, pack, file));
+      }
+
+      // Point the VC++ runtime import at an absent DLL, as on a machine without the redistributable.
+      const bytes = await readFile(path.join(repo, pack, binary));
+      const imports = inspectPeImports(bytes);
+      const runtime = imports.find((entry) => entry.name.toLowerCase() === "vcruntime140.dll");
+      assert.ok(runtime);
+      assert.ok(!imports.some((entry) => entry.name.toLowerCase() === "node.dll"));
+      bytes.write("VCRUNTIME14X.dll", runtime.nameOffset, "ascii");
+      await writeFile(path.join(root, pack, binary), bytes);
+
+      const result = spawnSync(
+        process.execPath,
+        [
+          "--input-type=module",
+          "-e",
+          'const { doctorCommand } = await import("./dist/cli/doctor.js"); await doctorCommand();',
+        ],
+        {
+          cwd: root,
+          encoding: "utf8",
+          timeout: 30_000,
+          env: { ...process.env, MCPEDIA_DISABLE_NATIVE_REPAIR: "" },
+        },
+      );
+
+      assert.equal(result.status, 1, result.stderr);
+      assert.match(result.stdout, /Native repair status: failed/);
+      assert.match(result.stdout, /Validation: failed/);
+      assert.deepEqual(await readFile(path.join(root, pack, binary)), bytes);
+      assert.ok(!(await readdir(path.join(root, pack))).some((name) => name.endsWith(".original")));
+      assert.doesNotMatch(result.stdout, /patch was applied|binaries were restored/);
+    } finally {
+      await rm(root, { recursive: true, force: true });
+    }
+  },
+);

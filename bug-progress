@@ -245,7 +245,7 @@
   - Regression test: test/presentation-speaker-notes.test.mjs "pptx speaker notes carry the number of the slide they belong to" | C:/Users/hamed/AppData/Local/Temp/claude/s/171132671896/scratchpad/bh/art/h04/BH-20261223a-H04-06.patch
   - RED: cc9c85ce49f83266d0da67cc2d477cfaff360313; node --test --test-name-pattern "pptx speaker notes carry the number of the slide they belong to" test/presentation-speaker-notes.test.mjs; exit codes 1 and 1; same AssertionError both runs (output C:/Users/hamed/AppData/Local/Temp/claude/s/171132671896/scratchpad/bh/art/h04/BH-20261223a-H04-06.red1.txt, .red2.txt)
 
-- [ ] BH-20261223a-H18-01
+- [x] BH-20261223a-H18-01
   - Description: `mcpedia doctor` reports "The native binding patch was applied ... the original binaries were restored" when nothing was patched. Any load failure of a binding without a node.dll import (every pinned 2.2.0 install), e.g. the missing VC++ runtime the README covers, is misdiagnosed as a failed and rolled-back patch.
   - Location: src/native/treeSitterWindowsRepair.ts:400-416, ensureTreeSitterWindowsBindingReady (validation failure branch ignores patched.length); printed by src/cli/doctor.ts:22 doctorCommand, which always sets forceValidation
   - Contract: README "mcpedia doctor" says it diagnoses native-binding issues, and creates a backup, patches and restores only "if needed" (node.dll import present). README Windows troubleshooting item 1 lists a missing VCRUNTIME140.dll as a separate cause. The message must be true of the run.

@@ -1,7 +1,11 @@
+import { existsSync } from "node:fs";
 import { loadLanguagePack } from "../chunking/treeSitterLoader.js";
 import { McpediaError } from "../core/errors.js";
 import { logger } from "../core/logger.js";
-import { ensureTreeSitterWindowsBindingReady } from "../native/treeSitterWindowsRepair.js";
+import {
+  ensureTreeSitterWindowsBindingReady,
+  nativeRepairBackupPath,
+} from "../native/treeSitterWindowsRepair.js";
 
 export interface DoctorOptions {
   checkOnly?: boolean;
@@ -36,9 +40,12 @@ export async function doctorCommand(options: DoctorOptions = {}): Promise<void> 
   }
 
   if (report.status === "failed") {
+    // An earlier run may have left a backup, so check the disk, not only this report.
+    const hasBackup = report.inspected.some((entry) => existsSync(nativeRepairBackupPath(entry.file)));
     throw new McpediaError("Tree-sitter native runtime diagnostics failed.", {
       hint:
-        "Keep the .mcpedia-node-dll.original backup files. Reinstall dependencies if needed, then run `mcpedia doctor` again.",
+        (hasBackup ? "Keep the .mcpedia-node-dll.original backup files. " : "") +
+        "Reinstall dependencies if needed, then run `mcpedia doctor` again.",
     });
   }
 

@@ -405,8 +405,10 @@ export function ensureTreeSitterWindowsBindingReady(
       return {
         status: "failed",
         message:
-          "The native binding patch was applied but the Tree-sitter package still failed to load; " +
-          "the original binaries were restored.",
+          patched.length > 0
+            ? "The native binding patch was applied but the Tree-sitter package still failed to load; " +
+              "the original binaries were restored."
+            : "The Tree-sitter package failed to load. No native binding was changed.",
         packageEntry,
         inspected,
         patchedFiles,
