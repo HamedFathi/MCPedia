@@ -466,7 +466,7 @@ llm:
 ```yaml
 llm:
   provider: openai
-  model: gpt-4.1
+  model: gpt-6-luna
   apiKey: null
 ```
 

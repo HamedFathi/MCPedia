@@ -626,7 +626,7 @@
   - Regression test: test/readme-guide.test.mjs "README npm commands exist in the npm bundled with supported Node versions" | BH-20261223a-H20-03.patch
   - RED: cc9c85ce49f83266d0da67cc2d477cfaff360313, node --test --test-name-pattern "README npm commands exist" test/readme-guide.test.mjs, exit 1 and 1, same "npm bin:" 1 !== 0 mismatch
 
-- [ ] BH-20261223a-H20-04
+- [x] BH-20261223a-H20-04
   - Description: (Medium) Shipped cloud configurations name models that the installed SDKs mark as retired: gpt-5-mini in examples/configs/openai.yaml, claude-sonnet-4-5 in examples/configs/ollama-anthropic.yaml and claude-sonnet-4-20250514 in README. Users who copy them should expect mcpedia ask to be refused by the provider. The refusal itself is inferred; no live API was called.
   - Location: examples/configs/openai.yaml llm.model; examples/configs/ollama-anthropic.yaml llm.model; README.md "LLM answers" Anthropic example
   - Contract: the files are published as ready configurations ("OpenAI embeddings + OpenAI answers", "Local embeddings + Anthropic answers"). openai 7.82.1 resources/shared.d.ts announces shutdown of gpt-5-mini on 2026-12-11 (run date 2026-12-23). @anthropic-ai/sdk 1.25.0 CHANGELOG line 605 says "remove retired Claude Sonnet 4.5 models" and its Model type lists neither Claude model; for claude-sonnet-4-20250514 that absence is the only local evidence.
