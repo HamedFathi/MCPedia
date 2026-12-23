@@ -4,6 +4,7 @@ import { globby, isGitIgnored } from "globby";
 import type { FilesConfig } from "../config/schema.js";
 import { RAG_DIR } from "../core/paths.js";
 import { logger } from "../core/logger.js";
+import { CREDENTIAL_FILE_EXCLUDES } from "./defaultExcludes.js";
 import { isSupportedDocumentExtension } from "./documentText.js";
 
 export interface DiscoveredFile {
@@ -28,10 +29,16 @@ export async function discoverFiles(root: string, files: FilesConfig): Promise<D
   // rules, so discovery and result filtering must remain separate operations.
   const isIgnoredByGit = files.respectGitignore ? await isGitIgnored({ cwd: root }) : null;
 
+  // Credential names match in any letter case (server.PEM); other patterns stay case-sensitive.
+  // Only patterns still configured apply, so removing one keeps working.
+  const credentialExcludes = files.exclude
+    .filter((pattern) => CREDENTIAL_FILE_EXCLUDES.includes(pattern))
+    .map((pattern) => pattern.replace(/[a-z]/g, (c) => `[${c}${c.toUpperCase()}]`));
+
   const matched = await globby(patterns, {
     cwd: root,
     gitignore: false,
-    ignore: [...files.exclude, ...ALWAYS_IGNORE],
+    ignore: [...files.exclude, ...credentialExcludes, ...ALWAYS_IGNORE],
     dot: true,
     onlyFiles: true,
     followSymbolicLinks: files.followSymlinks,

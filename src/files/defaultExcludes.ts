@@ -3,6 +3,26 @@ export interface DefaultExcludeGroup {
   patterns: readonly string[];
 }
 
+export const CREDENTIAL_FILE_EXCLUDES: readonly string[] = [
+  "**/.env",
+  "**/.env.local",
+  "**/.env.*.local",
+  "**/.npmrc",
+  "**/.pypirc",
+  "**/.netrc",
+  "**/.git-credentials",
+  "**/*.pem",
+  "**/*.key",
+  "**/*.p12",
+  "**/*.pfx",
+  "**/id_rsa",
+  "**/id_dsa",
+  "**/id_ecdsa",
+  "**/id_ecdsa_sk",
+  "**/id_ed25519",
+  "**/id_ed25519_sk",
+];
+
 /**
  * Recommended low-signal, generated, local-only, or sensitive paths that a
  * codebase RAG normally should not embed. These are configuration defaults,
@@ -95,25 +115,7 @@ export const DEFAULT_FILE_EXCLUDE_GROUPS: readonly DefaultExcludeGroup[] = [
   },
   {
     comment: "Local secrets and private credentials; .env.example remains indexable.",
-    patterns: [
-      "**/.env",
-      "**/.env.local",
-      "**/.env.*.local",
-      "**/.npmrc",
-      "**/.pypirc",
-      "**/.netrc",
-      "**/.git-credentials",
-      "**/*.pem",
-      "**/*.key",
-      "**/*.p12",
-      "**/*.pfx",
-      "**/id_rsa",
-      "**/id_dsa",
-      "**/id_ecdsa",
-      "**/id_ecdsa_sk",
-      "**/id_ed25519",
-      "**/id_ed25519_sk",
-    ],
+    patterns: CREDENTIAL_FILE_EXCLUDES,
   },
 ] as const;
 

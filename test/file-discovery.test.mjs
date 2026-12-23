@@ -92,3 +92,18 @@ test("default excludes skip every standard OpenSSH private key name and the Git 
     fs.rmSync(root, { recursive: true, force: true });
   }
 });
+
+test("default excludes skip credential files whose names use uppercase letters", async () => {
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), "mcpedia-discovery-"));
+  try {
+    const credentials = ["config/.ENV", "certs/server.PEM", "certs/SERVER.KEY", "certs/client.PFX"];
+    for (const credential of credentials) write(root, credential, "secret\n");
+    write(root, "src/app.ts", "export const answer = 42;\n");
+
+    const files = await discoverFiles(root, filesSchema.parse({}));
+
+    assert.deepEqual(files.map((file) => file.relPath), ["src/app.ts"]);
+  } finally {
+    fs.rmSync(root, { recursive: true, force: true });
+  }
+});

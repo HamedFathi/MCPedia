@@ -15,7 +15,7 @@
   - Regression test: test/file-discovery.test.mjs "default excludes skip every standard OpenSSH private key name and the Git credential store" | BH-20261223a-H02-01.patch
   - RED: cc9c85ce49f83266d0da67cc2d477cfaff360313, node --test --test-name-pattern "every standard OpenSSH private key" test/file-discovery.test.mjs, exit 1 and 1, same deep-equal mismatch listing the five credential files
 
-- [ ] BH-20261223a-H02-02
+- [x] BH-20261223a-H02-02
   - Description: Exclude globs match case-sensitively while extension filtering is case-insensitive, so credential files such as server.PEM, SERVER.KEY, client.PFX and .ENV bypass the default secret excludes and are indexed and sent to the embedding provider.
   - Location: src/files/walker.ts:31-39, discoverFiles (globby ignore patterns use the case-sensitive default)
   - Contract: README.md:1155 "`.env`, private keys, and local credentials are excluded by default"; README.md:242 "skip ... secret ... files". Windows is a supported platform and its file names are case-insensitive.
