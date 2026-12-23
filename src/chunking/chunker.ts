@@ -1,7 +1,7 @@
 import { readFileSync } from "node:fs";
 import type { ChunkingConfig } from "../config/schema.js";
 import type { DiscoveredFile } from "../files/walker.js";
-import { classifyFile } from "../files/languages.js";
+import { classifyFile, type FileKind } from "../files/languages.js";
 import {
   documentLanguageForExtension,
   extractDocumentText,
@@ -18,6 +18,7 @@ import { toError } from "../core/errors.js";
 export class Chunker {
   private readonly tokenizer: Tokenizer;
   private readonly textSplitter: RecursiveTextSplitter;
+  private warnedDetection = false;
 
   constructor(private readonly cfg: ChunkingConfig) {
     this.tokenizer = new Tokenizer(cfg.encoding);
@@ -43,7 +44,7 @@ export class Chunker {
 
     const kind = isDocument
       ? { type: "text" as const }
-      : await classifyFile(file.relPath, source, this.cfg.languageOverrides);
+      : await this.classify(file.relPath, source);
 
     // Markdown is prose: it keeps its language label but uses the text strategy.
     if (!isDocument && kind.type === "code" && kind.language !== "markdown" && this.cfg.codeAware) {
@@ -77,6 +78,22 @@ export class Chunker {
       strategy: isDocument ? "document" : "text",
       chunks,
     };
+  }
+
+  /** Without a loadable language pack every file is text; warn once, not per file. */
+  private async classify(relPath: string, source: string): Promise<FileKind> {
+    try {
+      return await classifyFile(relPath, source, this.cfg.languageOverrides);
+    } catch (e) {
+      const message = `Language detection failed on ${relPath}: ${toError(e).message}`;
+      if (this.warnedDetection) {
+        logger.debug(message);
+      } else {
+        this.warnedDetection = true;
+        logger.warn(`${message} (affected files are split as plain text; run \`mcpedia doctor\` to diagnose)`);
+      }
+      return { type: "text" };
+    }
   }
 
   dispose(): void {

@@ -45,7 +45,7 @@
   - Regression test: test/text-chunk-lines.test.mjs "text chunks that open with the same boilerplate report the lines they were taken from" | BH-20261223a-H06-01.patch
   - RED: baseline cc9c85ce49f83266d0da67cc2d477cfaff360313, node --test test/text-chunk-lines.test.mjs, exit codes 1 and 1, identical deepStrictEqual mismatch (all three chunks resolve to the 'Only alpha changed.' lines) both times
 
-- [ ] BH-20261223a-H06-02
+- [x] BH-20261223a-H06-02
   - Description: If the Tree-sitter native runtime cannot load, chunkFile rejects for every non-document file, including plain text and with codeAware false, so `mcpedia index` aborts instead of falling back to text chunks.
   - Location: src/chunking/chunker.ts:45, Chunker.chunkFile (unguarded classifyFile; src/chunking/treeSitterLoader.ts detectLanguageForFile awaits loadLanguagePack without handling failure)
   - Contract: README Windows troubleshooting says native loading can fail and "If indexing previously fell back to text chunks, rebuild"; README Index pipeline "fall back to recursive token-aware splitting when needed"; config comment "false forces recursive text splitting"
