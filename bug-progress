@@ -55,7 +55,7 @@
   - Regression test: test/tree-sitter-unavailable.test.mjs "codeAware false still splits plain text when the Tree-sitter runtime cannot load" | BH-20261223a-H06-02.patch
   - RED: baseline cc9c85ce49f83266d0da67cc2d477cfaff360313, node --test test/tree-sitter-unavailable.test.mjs, exit codes 1 and 1, same uncaught 'The specified module could not be found.' rejection from chunkFile both times
 
-- [ ] BH-20261223a-H06-03
+- [x] BH-20261223a-H06-03
   - Description: Markdown is classified as code and chunked by Tree-sitter, so the documented recursive Markdown splitting (heading separators, chunkOverlap, custom separators) is bypassed whenever the Markdown grammar loads.
   - Location: src/chunking/chunker.ts:47, Chunker.chunkFile (classifyFile returns code/markdown for .md)
   - Contract: README "Recursive token-aware splitting for Markdown, prose, ..." and "MCPedia uses this strategy for Markdown, prose, unsupported languages, parser failures"; chunker.ts:67 comment "Text fallback (markdown, plain text, ...)"

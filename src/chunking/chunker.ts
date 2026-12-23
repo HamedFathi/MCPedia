@@ -45,7 +45,8 @@ export class Chunker {
       ? { type: "text" as const }
       : await classifyFile(file.relPath, source, this.cfg.languageOverrides);
 
-    if (!isDocument && kind.type === "code" && this.cfg.codeAware) {
+    // Markdown is prose: it keeps its language label but uses the text strategy.
+    if (!isDocument && kind.type === "code" && kind.language !== "markdown" && this.cfg.codeAware) {
       const parser = await getParserFor(kind.language);
       if (parser) {
         try {
