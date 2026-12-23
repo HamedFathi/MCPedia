@@ -255,7 +255,7 @@
   - Regression test: test/windows-native-repair.test.mjs "doctor does not claim a patch was applied when an unpatched binding lacks a runtime DLL" | BH-20261223a-H18-01.patch
   - RED: cc9c85ce49f83266d0da67cc2d477cfaff360313, node --test --test-name-pattern "doctor does not claim a patch" test/windows-native-repair.test.mjs, exits 1 and 1, both "AssertionError: The input was expected to not match the regular expression /patch was applied|binaries were restored/"
 
-- [ ] BH-20261223a-H08-01
+- [x] BH-20261223a-H08-01
   - Description: Built-in language tables are plain objects indexed with file names, so an indexed file named "constructor" (or "__proto__") resolves to an inherited Object member instead of a language. getParserFor then throws, and mcpedia index has no guard, so the entire index run aborts after LanceStore.create has already overwritten the previous index. The same root cause in LANGUAGE_ALIASES makes "mcpedia grammars constructor" report a download/network failure instead of an unknown language.
   - Location: src/chunking/treeSitterLoader.ts, detectLanguageForFile (BUILTIN_PATH_OVERRIDES[basename]) and canonicalLanguageName (LANGUAGE_ALIASES[normalized]); reached from src/chunking/chunker.ts chunkFile and src/rag/indexer.ts runIndex
   - Contract: README "How splitting works": unsupported languages use the recursive text strategy; detectLanguageForFile is declared to return a grammar name string or null.

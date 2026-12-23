@@ -28,7 +28,7 @@ const cache = new Map<string, ParserResult>();
 let packPromise: Promise<LanguagePackModule> | undefined;
 
 /** Common user spellings mapped to the pack's canonical grammar keys. */
-const LANGUAGE_ALIASES: Record<string, string> = {
+const LANGUAGE_ALIASES = new Map(Object.entries({
   "c#": "csharp",
   "c-sharp": "csharp",
   c_sharp: "csharp",
@@ -40,13 +40,13 @@ const LANGUAGE_ALIASES: Record<string, string> = {
   objective_c: "objc",
   protobuf: "proto",
   powershell: "powershell",
-};
+}));
 
 /**
  * Extra path mappings for common project files that are syntactically another
  * supported language but are not covered by the package's extension table.
  */
-const BUILTIN_PATH_OVERRIDES: Record<string, string> = {
+const BUILTIN_PATH_OVERRIDES = new Map(Object.entries({
   "cmakelists.txt": "cmake",
   ".csproj": "xml",
   ".fsproj": "xml",
@@ -59,7 +59,7 @@ const BUILTIN_PATH_OVERRIDES: Record<string, string> = {
   ".xaml": "xml",
   ".slnx": "xml",
   ".mdx": "markdown",
-};
+}));
 
 /** Plain text extensions that should not be mistaken for a niche grammar. */
 const PLAIN_TEXT_EXTENSIONS = new Set([".txt", ".log"]);
@@ -97,7 +97,7 @@ export async function loadLanguagePack(): Promise<LanguagePackModule> {
 
 export function canonicalLanguageName(name: string): string {
   const normalized = name.trim().toLowerCase();
-  return LANGUAGE_ALIASES[normalized] ?? normalized;
+  return LANGUAGE_ALIASES.get(normalized) ?? normalized;
 }
 
 function configuredOverride(
@@ -137,7 +137,7 @@ export async function detectLanguageForFile(
     return pack.hasLanguage(canonical) ? canonical : canonical;
   }
 
-  const builtIn = BUILTIN_PATH_OVERRIDES[basename] ?? BUILTIN_PATH_OVERRIDES[ext];
+  const builtIn = BUILTIN_PATH_OVERRIDES.get(basename) ?? BUILTIN_PATH_OVERRIDES.get(ext);
   if (builtIn) return builtIn;
 
   if (PLAIN_TEXT_EXTENSIONS.has(ext)) return null;
