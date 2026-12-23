@@ -84,28 +84,33 @@ function applyLlmEnvironment(cfg: LlmConfig): void {
   cfg.baseUrl ??= baseUrlFor(cfg.provider);
 }
 
+/** A variable that is set but blank counts as unset. */
+function env(name: string): string | undefined {
+  return process.env[name]?.trim() || undefined;
+}
+
 function apiKeyFor(provider: EmbeddingConfig["provider"] | LlmConfig["provider"]): string | undefined {
   switch (provider) {
     case "openai":
-      return process.env.OPENAI_API_KEY;
+      return env("OPENAI_API_KEY");
     case "anthropic":
-      return process.env.ANTHROPIC_API_KEY;
+      return env("ANTHROPIC_API_KEY");
     case "gemini":
-      return process.env.GEMINI_API_KEY ?? process.env.GOOGLE_API_KEY;
+      return env("GEMINI_API_KEY") ?? env("GOOGLE_API_KEY");
     case "ollama":
-      return process.env.OLLAMA_API_KEY;
+      return env("OLLAMA_API_KEY");
   }
 }
 
 function baseUrlFor(provider: EmbeddingConfig["provider"] | LlmConfig["provider"]): string | undefined {
   switch (provider) {
     case "openai":
-      return process.env.OPENAI_BASE_URL;
+      return env("OPENAI_BASE_URL");
     case "anthropic":
-      return process.env.ANTHROPIC_BASE_URL;
+      return env("ANTHROPIC_BASE_URL");
     case "gemini":
-      return process.env.GEMINI_BASE_URL;
+      return env("GEMINI_BASE_URL");
     case "ollama":
-      return process.env.OLLAMA_HOST;
+      return env("OLLAMA_HOST");
   }
 }

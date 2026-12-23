@@ -25,7 +25,7 @@
   - Regression test: test/file-discovery.test.mjs "default excludes skip credential files whose names use uppercase letters" | BH-20261223a-H02-02.patch
   - RED: cc9c85ce49f83266d0da67cc2d477cfaff360313, node --test --test-name-pattern "names use uppercase letters" test/file-discovery.test.mjs, exit 1 and 1, same deep-equal mismatch listing the four credential files
 
-- [ ] BH-20261223a-H09-01
+- [x] BH-20261223a-H09-01
   - Description: Provider environment variables that are set but empty are treated as configured values. An empty GEMINI_API_KEY hides a valid GOOGLE_API_KEY, so every Gemini command fails with "requires an API key". An empty GEMINI_BASE_URL replaces the SDK default, so every Gemini request fails with "Invalid URL". Severity: Medium.
   - Location: src/config/loader.ts:87 apiKeyFor (line 94) and src/config/loader.ts:100 baseUrlFor (line 107), merged by applyEmbeddingEnvironment/applyLlmEnvironment with ??=
   - Contract: README "Configuration essentials": when apiKey or baseUrl is null, MCPedia checks environment variables "and then provider defaults"; README variables table: Gemini key is "GEMINI_API_KEY, then GOOGLE_API_KEY". schema.ts already treats empty strings as omitted for the same two fields. .env.example ships the lines "# GEMINI_API_KEY=" and "# GEMINI_BASE_URL=", which give empty values when uncommented and loaded through the envFile it recommends.

@@ -5,6 +5,7 @@ import path from "node:path";
 import test from "node:test";
 
 import { loadConfig } from "../dist/config/loader.js";
+import { createChatProvider } from "../dist/providers/llm.js";
 
 function makePaths(configText) {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), "mcpedia-config-env-"));
@@ -81,4 +82,50 @@ embedding:
       assert.equal(config.embedding.baseUrl, "https://yaml.example/v1");
     },
   );
+});
+
+async function sentGeminiRequest(environment) {
+  const paths = makePaths(`
+llm:
+  provider: gemini
+  model: test-model
+  apiKey: null
+  baseUrl: null
+  maxRetries: 0
+`);
+  const originalFetch = globalThis.fetch;
+  const requests = [];
+  globalThis.fetch = async (input, init) => {
+    const request = new Request(input, init);
+    requests.push(request);
+    return Response.json({
+      candidates: [{ content: { role: "model", parts: [{ text: "ok" }] }, finishReason: "STOP", index: 0 }],
+    });
+  };
+  try {
+    const config = withEnv(environment, () => loadConfig(paths));
+    await createChatProvider(config.llm).complete([{ role: "user", content: "Question" }]);
+    return requests[0];
+  } finally {
+    globalThis.fetch = originalFetch;
+    fs.rmSync(paths.root, { recursive: true, force: true });
+  }
+}
+
+test("Gemini uses GOOGLE_API_KEY when GEMINI_API_KEY is set but empty", async () => {
+  const request = await sentGeminiRequest({
+    GEMINI_API_KEY: "",
+    GOOGLE_API_KEY: "google-test-key",
+    GEMINI_BASE_URL: "https://gateway.example",
+  });
+  assert.equal(request.headers.get("x-goog-api-key"), "google-test-key");
+});
+
+test("Gemini uses its default base URL when GEMINI_BASE_URL is set but empty", async () => {
+  const request = await sentGeminiRequest({
+    GEMINI_API_KEY: "gemini-test-key",
+    GOOGLE_API_KEY: undefined,
+    GEMINI_BASE_URL: "",
+  });
+  assert.equal(new URL(request.url).origin, "https://generativelanguage.googleapis.com");
 });
