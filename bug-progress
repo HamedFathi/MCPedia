@@ -535,7 +535,7 @@
   - Regression test: test/index-rebuild-failure.test.mjs "a rebuild that fails while embedding keeps the previous index searchable" | BH-20261223a-H15-01.patch
   - RED: cc9c85ce49f83266d0da67cc2d477cfaff360313, node --test test/index-rebuild-failure.test.mjs, exits 1 and 1, both "previous index survives": actual [], expected ['alpha.txt', 'bravo.txt']
 
-- [ ] BH-20261223a-H15-02
+- [x] BH-20261223a-H15-02
   - Description: Low. The index summary reports discovered files as indexed. Empty files and documents whose text extraction failed (with a warning in the same run) are included in the "from N files" count.
   - Location: src/rag/indexer.ts:65, runIndex (returns files.length); printed at src/cli/index-cmd.ts:15, indexCommand
   - Contract: The output's own label, "Indexed N chunks from M files". The discovered count is already printed separately as "Found M files."

@@ -9,6 +9,7 @@ import { logger } from "../core/logger.js";
 import { McpediaError } from "../core/errors.js";
 
 export interface IndexResult {
+  /** Files that contributed at least one chunk. */
   files: number;
   chunks: number;
 }
@@ -28,6 +29,7 @@ export async function runIndex(paths: RagPaths, cfg: Config): Promise<IndexResul
   const embeddings = createEmbeddingProvider(cfg.embedding);
   const store = await LanceStore.create(paths, cfg); // published by finalizeIndexes
 
+  let indexedFiles = 0;
   let totalChunks = 0;
   try {
     for (let i = 0; i < files.length; i++) {
@@ -50,6 +52,7 @@ export async function runIndex(paths: RagPaths, cfg: Config): Promise<IndexResul
         endLine: c.endLine,
       }));
       await store.addRows(rows);
+      indexedFiles++;
       totalChunks += rows.length;
     }
 
@@ -65,5 +68,5 @@ export async function runIndex(paths: RagPaths, cfg: Config): Promise<IndexResul
     chunker.dispose();
   }
 
-  return { files: files.length, chunks: totalChunks };
+  return { files: indexedFiles, chunks: totalChunks };
 }
