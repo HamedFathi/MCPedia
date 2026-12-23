@@ -199,7 +199,12 @@ async function readPartRelationships(
 async function extractOpenDocumentText(absPath: string): Promise<string> {
   const zip = await JSZip.loadAsync(readFileSync(absPath));
   const content = await zip.file("content.xml")?.async("string");
-  return content ? extractXmlText(content) : "";
+  // Change history holds deleted text; inserted text stays in the body.
+  return content
+    ? extractXmlText(
+        content.replace(/<(text|table):tracked-changes\b[^>]*(?<!\/)>[\s\S]*?<\/\1:tracked-changes>/g, ""),
+      )
+    : "";
 }
 
 async function extractLegacyOfficeText(absPath: string, ext: string): Promise<string> {

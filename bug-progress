@@ -415,7 +415,7 @@
   - Regression test: test/opendocument-formatting-spans.test.mjs "OpenDocument words split across formatting spans remain whole" | BH-20261223a-H03-07.patch
   - RED: cc9c85ce49f83266d0da67cc2d477cfaff360313, node --test --test-name-pattern "OpenDocument words split across formatting spans remain whole" test/opendocument-formatting-spans.test.mjs, exits 1 and 1, same output: AssertionError [ERR_ASSERTION]: Expected values to be strictly equal: | + actual - expected | + 'Use Mc Pedia , please' | - 'Use McPedia, please' | ^ | at TestContext.<anonymous> (file:///C:/Users/hamed/AppData/Local/Temp/claude/s/171132671896/scratchpad/bh/w03/test/opendocument-formatting-spans.test.mjs:26:10)
 
-- [ ] BH-20261223a-H03-08
+- [x] BH-20261223a-H03-08
   - Description: Text the author deleted with change tracking on is indexed as live content at the top of the document, so answers cite removed statements and deleted text is sent to embedding providers. The DOCX path omits deletions.
   - Location: src/files/documentText.ts:151-155 extractOpenDocumentText
   - Contract: README.md:490 says supported document formats (this one listed) 'are extracted to plain text before chunking'; ODF 1.2 text:tracked-changes stores change history (deleted content), not document flow text.
