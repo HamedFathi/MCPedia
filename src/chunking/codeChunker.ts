@@ -1,6 +1,6 @@
 import type { Node, Parser } from "@xberg-io/tree-sitter-language-pack";
 import type { Tokenizer } from "./tokenizer.js";
-import type { RecursiveTextSplitter } from "./recursiveTextSplitter.js";
+import { lineRange, type RecursiveTextSplitter } from "./recursiveTextSplitter.js";
 import type { Chunk } from "./types.js";
 
 /**
@@ -93,11 +93,13 @@ function packSiblings(
           ),
         );
       } else {
-        for (const part of textSplitter.split(sliceUtf8(sourceBytes, from.start, to.end))) {
+        const oversized = sliceUtf8(sourceBytes, from.start, to.end);
+        for (const piece of textSplitter.splitWithOffsets(oversized)) {
+          const { startLine, endLine } = lineRange(oversized, piece);
           chunks.push({
-            text: part,
-            startLine: from.startRow + 1,
-            endLine: to.endRow + 1,
+            text: piece.text,
+            startLine: from.startRow + startLine,
+            endLine: from.startRow + endLine,
           });
         }
       }

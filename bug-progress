@@ -105,7 +105,7 @@
   - Regression test: test/provider-connection-retry.test.mjs "ollama chat retries and succeeds after the connection is dropped" and "gemini chat retries and succeeds after the connection is dropped" | BH-20261223a-H13-02.patch
   - RED: cc9c85ce49f83266d0da67cc2d477cfaff360313, node --test test/provider-connection-retry.test.mjs, exits 1 and 1, both runs calls 1 instead of 2 for both tests (art/h13/02.run1.txt, 02.run2.txt)
 
-- [ ] BH-20261223a-H07-03
+- [x] BH-20261223a-H07-03
   - Description: Every part of a text-split oversized leaf (long comment, template literal, docstring) reports the line range of the whole leaf, so search results, MCP hits and ask citations point to the wrong lines.
   - Location: src/chunking/codeChunker.ts:65-73 packSiblings (oversized leaf branch)
   - Contract: src/chunking/types.ts Chunk startLine/endLine '1-based, inclusive'; README step 8 'Store file path, line range'; ask prompt cites path:startLine-endLine
