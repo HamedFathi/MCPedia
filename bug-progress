@@ -656,7 +656,7 @@
   - Regression test: test/verbose-errors.test.mjs "verbose index reports the underlying cause of a failed provider call" | BH-20261223a-H19-03.patch
   - RED: cc9c85ce49f83266d0da67cc2d477cfaff360313, node --test test/verbose-errors.test.mjs, exit codes 1 and 1, AssertionError, stderr does not match /ECONNREFUSED/
 
-- [ ] BH-20261223a-H19-04
+- [x] BH-20261223a-H19-04
   - Description: search crashes with an unhandled EPIPE error event and a Node stack trace when a downstream reader such as head stops reading early.
   - Location: src/cli/search.ts searchCommand stdout writes; no stdout error handler in src/index.ts
   - Contract: src/cli/search.ts comment: "Results to stdout (pipeable)"; src/core/errors.ts: every user-facing failure is a McpediaError with an actionable hint.

@@ -81,6 +81,14 @@ program
     mcpCommand({ root: root?.trim() || options.root }),
   ));
 
+process.stdout.on("error", (error: NodeJS.ErrnoException) => {
+  // The MCP transport listens too and closes the server itself.
+  if (process.stdout.listenerCount("error") > 1) return;
+  // The reader stopped early, as in `mcpedia search ... | head`.
+  if (error.code === "EPIPE") process.exit();
+  handleFatal(error);
+});
+
 program.parseAsync(process.argv).catch(handleFatal);
 
 /** Wrap an async action so all errors funnel through one handler. */
