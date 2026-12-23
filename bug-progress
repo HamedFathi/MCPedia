@@ -205,7 +205,7 @@
   - Regression test: test/spreadsheet-namespace-prefix.test.mjs "xlsx text includes cells when the workbook uses a prefixed spreadsheet namespace" | C:/Users/hamed/AppData/Local/Temp/claude/s/171132671896/scratchpad/bh/art/h04/BH-20261223a-H04-02.patch
   - RED: cc9c85ce49f83266d0da67cc2d477cfaff360313; node --test --test-name-pattern "xlsx text includes cells when the workbook uses a prefixed spreadsheet namespace" test/spreadsheet-namespace-prefix.test.mjs; exit codes 1 and 1; same AssertionError both runs (output C:/Users/hamed/AppData/Local/Temp/claude/s/171132671896/scratchpad/bh/art/h04/BH-20261223a-H04-02.red1.txt, .red2.txt)
 
-- [ ] BH-20261223a-H04-03
+- [x] BH-20261223a-H04-03
   - Description: A self-closing <si/> shared string is skipped instead of stored as an empty string, so every later index is off by one: cells show the wrong text and the last string is dropped.
   - Location: src/files/documentText.ts:216 readSharedStrings
   - Contract: ECMA-376 CT_Rst: all children optional, so <si/> is a valid empty item; cell <v> is the zero-based position in the sst

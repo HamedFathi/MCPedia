@@ -261,7 +261,7 @@ async function readSharedStrings(zip: JSZip): Promise<string[]> {
   const xml = await zip.file("xl/sharedStrings.xml")?.async("string");
   if (!xml) return [];
 
-  return [...xml.matchAll(/<(?:[\w.-]+:)?si(?:\s[^>]*)?>([\s\S]*?)<\/(?:[\w.-]+:)?si>/gi)].map((match) =>
+  return [...xml.matchAll(/<(?:[\w.-]+:)?si(?:\s[^>]*?)?(?:\/>|>([\s\S]*?)<\/(?:[\w.-]+:)?si>)/gi)].map((match) =>
     extractXmlText(match[1] ?? ""),
   );
 }
