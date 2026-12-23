@@ -112,12 +112,17 @@ files:
     - "**/.npmrc"
     - "**/.pypirc"
     - "**/.netrc"
+    - "**/.git-credentials"
     - "**/*.pem"
     - "**/*.key"
     - "**/*.p12"
     - "**/*.pfx"
     - "**/id_rsa"
+    - "**/id_dsa"
+    - "**/id_ecdsa"
+    - "**/id_ecdsa_sk"
     - "**/id_ed25519"
+    - "**/id_ed25519_sk"
   extensions: []              # [] = all detected text files plus supported documents. Example: [".cs", ".md", ".pdf", ".docx"].
                                # Supported documents are included even with a code/text allow-list; use exclude to opt out.
   respectGitignore: true      # true follows nested .gitignore files. Example false also indexes Git-ignored files.

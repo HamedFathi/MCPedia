@@ -5,7 +5,7 @@
 - Scope: whole repository
 - Baseline: cc9c85ce49f83266d0da67cc2d477cfaff360313
 
-- [ ] BH-20261223a-H02-01
+- [x] BH-20261223a-H02-01
   - Description: Default excludes list only id_rsa and id_ed25519, so other standard OpenSSH private keys (id_ecdsa, id_dsa, id_ecdsa_sk, id_ed25519_sk) and .git-credentials in a project are discovered, indexed and sent to the configured embedding provider.
   - Location: src/files/defaultExcludes.ts:95-112, DEFAULT_FILE_EXCLUDE_GROUPS (credentials group), consumed by src/files/walker.ts discoverFiles
   - Contract: README.md:1155 "`.env`, private keys, and local credentials are excluded by default"; README.md:242 "skip ... secret ... files"; group comment "Local secrets and private credentials".
