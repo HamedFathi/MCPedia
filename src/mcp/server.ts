@@ -1,3 +1,4 @@
+import { createHash } from "node:crypto";
 import path from "node:path";
 import { McpServer } from "@modelcontextprotocol/server";
 import { StdioServerTransport } from "@modelcontextprotocol/server/stdio";
@@ -93,7 +94,11 @@ export function normalizeToolPrefix(value: string): string {
     .replace(/[^a-z0-9]+/g, "_")
     .replace(/^_+|_+$/g, "")
     .slice(0, 96);
-  return normalized || "mcpedia";
+  if (!/[^\x00-\x7F]/.test(value)) return normalized || "mcpedia";
+  // Non-ASCII characters are not allowed in tool names, so a hash keeps names that differ only in them apart.
+  // The short stem keeps the full tool name within the 64 characters some clients accept.
+  const hash = createHash("sha256").update(value.trim()).digest("hex").slice(0, 8);
+  return `${normalized.slice(0, 40) || "mcpedia"}_${hash}`;
 }
 
 /**

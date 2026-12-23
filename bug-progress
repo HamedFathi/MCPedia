@@ -445,7 +445,7 @@
   - Regression test: test/mcp-identity.test.mjs "MCP instructions mention only the tools enabled in the configuration" | BH-20261223a-H16-01.patch
   - RED: cc9c85ce49f83266d0da67cc2d477cfaff360313, node --test --test-name-pattern "MCP instructions mention only the tools enabled in the configuration" test/mcp-identity.test.mjs, exits 1 and 1, both runs: input was expected to not match /payments_knowledge_search/
 
-- [ ] BH-20261223a-H16-02
+- [x] BH-20261223a-H16-02
   - Description: mcp.name or toolNamePrefix without ASCII letters or digits (Chinese, Cyrillic, Arabic...) is silently reduced to the constant 'mcpedia', so differently named servers all expose mcpedia_search and mcpedia_tree with no warning.
   - Location: src/mcp/server.ts normalizeToolPrefix (strip of [^a-z0-9] followed by the 'mcpedia' fallback)
   - Contract: README.md:19 'MCP stdio server with unique repository-specific tool names'; src/config/schema.ts namespaceTools: 'Prefix tool names so traces remain distinguishable across many MCP servers'

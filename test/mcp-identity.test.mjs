@@ -94,3 +94,26 @@ test("MCP instructions name no tool when every tool is disabled", () => {
   assert.doesNotMatch(instructions, /payments_knowledge_/);
   assert.match(instructions, /tools are disabled/);
 });
+
+test("servers with different non-Latin names advertise different tool names", () => {
+  const paths = resolveRagPaths(path.resolve("fixtures/payments"));
+  const toolNamesFor = (name) =>
+    buildMcpPresentation(paths, configSchema.parse({ mcp: { name } })).toolNames;
+
+  assert.notEqual(toolNamesFor("支付知识库").search, toolNamesFor("订单知识库").search);
+});
+
+test("partly non-Latin names stay distinct and valid while ASCII names keep their prefix", () => {
+  const paths = resolveRagPaths(path.resolve("fixtures/payments"));
+  const presentationFor = (mcp) => buildMcpPresentation(paths, configSchema.parse({ mcp }));
+
+  const payments = presentationFor({ name: "支付-api" });
+  assert.notEqual(payments.toolPrefix, presentationFor({ name: "订单-api" }).toolPrefix);
+  assert.equal(payments.toolPrefix, presentationFor({ name: "other", toolNamePrefix: "支付-api" }).toolPrefix);
+  assert.match(payments.toolNames.search, /^api_[0-9a-f]{8}_search$/);
+  assert.match(presentationFor({ name: `${"a".repeat(200)}é` }).toolNames.search, /^[a-z0-9_]{1,64}$/);
+
+  assert.equal(presentationFor({ name: "billing-api-knowledge" }).toolPrefix, "billing_api_knowledge");
+  assert.equal(presentationFor({ name: "a".repeat(200) }).toolPrefix, "a".repeat(96));
+  assert.equal(presentationFor({ name: "---" }).toolPrefix, "mcpedia");
+});
