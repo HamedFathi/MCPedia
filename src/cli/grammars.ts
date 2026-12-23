@@ -1,7 +1,9 @@
+import { readFileSync } from "node:fs";
 import { McpediaError, toError } from "../core/errors.js";
 import { logger } from "../core/logger.js";
 import {
   canonicalLanguageName,
+  detectLanguageForFile,
   loadLanguagePack,
   type LanguagePackModule,
 } from "../chunking/treeSitterLoader.js";
@@ -44,7 +46,13 @@ export async function grammarsCommand(
 
   try {
     if (options.detect) {
-      const detected = pack.detectLanguage(options.detect);
+      let source = "";
+      try {
+        source = readFileSync(options.detect, "utf8");
+      } catch {
+        // The path need not exist; its name alone can identify the grammar.
+      }
+      const detected = await detectLanguageForFile(options.detect, source);
       process.stdout.write(
         detected
           ? `${options.detect}: ${detected}\n`

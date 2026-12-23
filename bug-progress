@@ -265,7 +265,7 @@
   - Regression test: test/chunker-classification.test.mjs "a text file whose name matches an Object prototype member is chunked as plain text" | BH-20261223a-H08-01.patch
   - RED: cc9c85ce49f83266d0da67cc2d477cfaff360313, node --test test/chunker-classification.test.mjs, exit 1 and 1, both "Got unwanted rejection. name.trim is not a function"
 
-- [ ] BH-20261223a-H08-02
+- [x] BH-20261223a-H08-02
   - Description: "mcpedia grammars --detect" calls the pack's raw detector and skips MCPedia's own project-file mappings, so it reports the wrong grammar for files that indexing maps itself: CMakeLists.txt is reported as vimdoc (indexed as cmake), and .csproj and similar files as "no language detected" (indexed as xml).
   - Location: src/cli/grammars.ts, grammarsCommand options.detect branch (pack.detectLanguage), versus src/chunking/treeSitterLoader.ts detectLanguageForFile
   - Contract: README "mcpedia grammars" option table: --detect <path> shows the canonical grammar for a file path; the command "manages Tree-sitter grammars used for code-aware chunking". The parser-failure warning also directs users to --detect to verify the name.
