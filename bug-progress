@@ -555,7 +555,7 @@
   - Regression test: test/index-store-location.test.mjs "a rebuild never indexes the files of a store configured outside .rag" | BH-20261223a-H15-03.patch
   - RED: cc9c85ce49f83266d0da67cc2d477cfaff360313, node --test test/index-store-location.test.mjs, exits 1 and 1, both "store files returned as search results": actual 2, expected 0
 
-- [ ] BH-20261223a-H17-01
+- [x] BH-20261223a-H17-01
   - Description: On Windows a tree folder whose letter case (or 8.3 short name) differs from disk opens successfully but is reported as empty, so users and MCP clients are told a populated folder has no files. Severity High.
   - Location: src/tree/tree.ts:41 buildTree prefix filter, fed by resolveScope (realpathSync keeps the caller's casing; path.relative then yields it as the prefix)
   - Contract: README 'mcpedia tree': <folderPath> is a project-relative or absolute path inside the project; the output label states the folder is empty, ignored or has no matching files, which is false

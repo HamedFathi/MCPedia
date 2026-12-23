@@ -84,3 +84,21 @@ test("tree rejects an absolute folder outside the indexed project", async () => 
 function escapeRegExp(value) {
   return value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 }
+
+test(
+  "tree lists the folder contents for a folder path whose letter case differs from the name on disk",
+  { skip: process.platform !== "win32" && "requires a case-insensitive file system" },
+  async () => {
+    const root = fs.mkdtempSync(path.join(os.tmpdir(), "mcpedia-tree-case-"));
+    try {
+      fs.mkdirSync(path.join(root, "Src"));
+      fs.writeFileSync(path.join(root, "Src", "service.ts"), "export {};\n");
+
+      const output = await buildTree(root, files, { folderPath: "src" });
+
+      assert.match(output, /service\.ts/);
+    } finally {
+      fs.rmSync(root, { recursive: true, force: true });
+    }
+  },
+);

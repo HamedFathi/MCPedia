@@ -80,14 +80,10 @@ export async function buildTree(
 function resolveScope(root: string, requested: string | undefined): ResolvedTreeScope {
   try {
     const rootReal = realpathSync(root);
-    const value = requested?.trim();
-    const requestedPath = !value || value === "."
-      ? rootReal
-      : path.isAbsolute(value)
-        ? value
-        : path.resolve(rootReal, value);
-    const candidateReal = realpathSync(requestedPath);
-    const relative = path.relative(rootReal, candidateReal);
+    const requestedPath = path.resolve(rootReal, requested?.trim() || ".");
+    // Only the native variant returns on-disk letter case and long names, which discovery also reports.
+    const candidateReal = realpathSync.native(requestedPath);
+    const relative = path.relative(realpathSync.native(root), candidateReal);
 
     if (relative === ".." || relative.startsWith(`..${path.sep}`) || path.isAbsolute(relative)) {
       throw new McpediaError("The requested tree folder is outside the indexed project root.", {
@@ -100,7 +96,7 @@ function resolveScope(root: string, requested: string | undefined): ResolvedTree
 
     return {
       rootPath: rootReal,
-      absolutePath: candidateReal,
+      absolutePath: path.join(rootReal, relative),
       relativePath: relative.split(path.sep).join("/"),
     };
   } catch (error) {
