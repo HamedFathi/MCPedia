@@ -19,12 +19,13 @@ export class Tokenizer {
     }
   }
 
+  // encode_ordinary: file text may contain control markers such as <|endoftext|>, which encode() rejects.
   count(text: string): number {
-    return this.enc.encode(text).length;
+    return this.enc.encode_ordinary(text).length;
   }
 
   encode(text: string): number[] {
-    return Array.from(this.enc.encode(text));
+    return Array.from(this.enc.encode_ordinary(text));
   }
 
   decode(tokens: number[]): string {
