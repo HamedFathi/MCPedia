@@ -85,7 +85,7 @@
   - Regression test: test/provider-http-retry.test.mjs "Ollama chat retries and succeeds after a temporary 503 response" | BH-20261223a-H13-01.patch
   - RED: cc9c85ce49f83266d0da67cc2d477cfaff360313, node --test test/provider-http-retry.test.mjs, exits 1 and 1, both runs calls 1 instead of 2 (art/h13/01.run1.txt, 01.run2.txt)
 
-- [ ] BH-20261223a-H07-02
+- [x] BH-20261223a-H07-02
   - Description: Sibling packing sums only the tokens of the nodes and ignores the separators, whitespace and other text between them that the chunk also contains, so chunks exceed chunkSize (over 3x for a numeric table) and can exceed embedding model input limits.
   - Location: src/chunking/codeChunker.ts:78-88 packSiblings (bucketTokens) and 104-111 sliceChunk
   - Contract: README step 5 'Pack adjacent sibling nodes together while staying under chunkSize'; config comment 'Target maximum tokens per chunk'; chunkCode doc comment 'packed up to the configured token ceiling'

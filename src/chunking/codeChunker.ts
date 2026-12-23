@@ -56,13 +56,14 @@ function packSiblings(
   let first: Span | null = null;
   let last: Span | null = null;
   let firstNode: Node | undefined;
-  let bucketTokens = 0;
+  let bucketTokens = 0; // measured on the joined text
+  let addedTokens = 0; // estimate of what was added since that measurement
 
   const flush = () => {
     if (first && last) chunks.push(sliceChunk(sourceBytes, first, last, firstNode));
     first = last = null;
     firstNode = undefined;
-    bucketTokens = 0;
+    bucketTokens = addedTokens = 0;
   };
 
   for (let i = 0; i < spans.length; i++) {
@@ -103,11 +104,25 @@ function packSiblings(
       continue;
     }
 
-    if (first && bucketTokens + tokens > chunkSize) flush();
-    first ??= span;
+    if (first && last) {
+      // Whitespace between spans has at most one token per byte. Measure the joined text
+      // only when the estimate has used half of the room left, which keeps large files fast.
+      addedTokens += tokens + span.start - last.end;
+      if (addedTokens > (chunkSize - bucketTokens) / 2) {
+        const joined = tokenizer.count(sliceUtf8(sourceBytes, first.start, span.end));
+        if (joined > chunkSize) flush();
+        else {
+          bucketTokens = joined;
+          addedTokens = 0;
+        }
+      }
+    }
+    if (!first) {
+      first = span;
+      bucketTokens = tokens;
+    }
     last = span;
     firstNode ??= span.node;
-    bucketTokens += tokens;
   }
 
   flush();
