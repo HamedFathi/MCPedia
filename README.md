@@ -260,6 +260,8 @@ Run it again to rebuild. The old index stays in use until the new one is complet
 mcpedia index
 ```
 
+Delete `.rag\store.lance` only if the index is damaged and `mcpedia index` itself cannot open it.
+
 ---
 
 ### `mcpedia tree`
