@@ -20,9 +20,8 @@ export async function runIndex(paths: RagPaths, cfg: Config): Promise<IndexResul
   logger.info(`Discovering files under ${paths.root} …`);
   const discovered = await discoverFiles(paths.root, cfg.files);
   const storeDir = paths.storeDir(cfg.store.path);
-  // A store at or above the project root contains the project, so skip only its table there.
-  const ownDir = isInside(paths.root, storeDir) ? path.join(storeDir, `${cfg.store.tableName}.lance`) : storeDir;
-  const files = discovered.filter((file) => !isInside(file.absPath, ownDir));
+  // Skip LanceDB tables only: the store directory may also hold project files.
+  const files = discovered.filter((file) => !/^[^\\/]+\.lance[\\/]/.test(path.relative(storeDir, file.absPath)));
   if (files.length === 0) {
     throw new McpediaError("No indexable files found.", {
       hint: "Check files.include / files.extensions / files.exclude in config.yaml.",
@@ -74,9 +73,4 @@ export async function runIndex(paths: RagPaths, cfg: Config): Promise<IndexResul
   }
 
   return { files: indexedFiles, chunks: totalChunks };
-}
-
-function isInside(target: string, dir: string): boolean {
-  const rel = path.relative(dir, target);
-  return rel !== ".." && !rel.startsWith(`..${path.sep}`) && !path.isAbsolute(rel);
 }

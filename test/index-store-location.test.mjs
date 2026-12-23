@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import http from "node:http";
 import os from "node:os";
 import path from "node:path";
@@ -64,6 +64,30 @@ test("a store in the project root hides its table but not the project files", as
     await runIndex(paths, cfg);
 
     assert.deepEqual((await runSearch(paths, cfg, "alpha", 50)).map((hit) => hit.path), ["alpha.txt"]);
+  } finally {
+    await provider.close();
+    rmSync(root, { recursive: true, force: true, maxRetries: 5, retryDelay: 100 });
+  }
+});
+
+test("project files that share a folder with the store stay in the index", async () => {
+  const root = mkdtempSync(path.join(os.tmpdir(), "mcpedia-index-"));
+  const provider = await startEmbeddingServer();
+  try {
+    mkdirSync(path.join(root, "docs"));
+    writeFileSync(path.join(root, "alpha.txt"), "alpha apples");
+    writeFileSync(path.join(root, "docs", "bravo.txt"), "bravo bananas");
+    const paths = resolveRagPaths(root);
+    const cfg = configSchema.parse({
+      embedding: { provider: "ollama", model: "test", baseUrl: provider.root, dimension: 3, maxRetries: 0 },
+      store: { path: "../docs" },
+    });
+
+    await runIndex(paths, cfg);
+    await runIndex(paths, cfg);
+
+    const found = (await runSearch(paths, cfg, "alpha", 50)).map((hit) => hit.path).sort();
+    assert.deepEqual(found, ["alpha.txt", "docs/bravo.txt"]);
   } finally {
     await provider.close();
     rmSync(root, { recursive: true, force: true, maxRetries: 5, retryDelay: 100 });
