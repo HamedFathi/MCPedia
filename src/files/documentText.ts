@@ -7,6 +7,7 @@ import { promisify } from "node:util";
 import { PDFParse } from "pdf-parse";
 import * as mammoth from "mammoth";
 import JSZip from "jszip";
+import { extractRtfText } from "./rtfText.js";
 
 const execFileAsync = promisify(execFile);
 
@@ -68,7 +69,7 @@ export async function extractDocumentText(file: DocumentFileRef): Promise<string
   } else if (LEGACY_OFFICE_EXTENSIONS.has(ext)) {
     text = await extractLegacyOfficeText(file.absPath, ext);
   } else if (RTF_EXTENSIONS.has(ext)) {
-    text = extractRtfText(readFileSync(file.absPath, "utf8"));
+    text = extractRtfText(readFileSync(file.absPath));
   } else {
     throw new Error(`Unsupported document extension: ${ext || "<none>"}`);
   }
@@ -402,17 +403,6 @@ function extractHtmlText(html: string): string {
     .replace(/<\/?(?:p|div|section|article|h[1-6]|li|tr|br)\b[^>]*>/gi, "\n")
     .replace(/<\/?(?:td|th)\b[^>]*>/gi, "\t");
   return decodeXmlEntities(withBreaks.replace(/<[^>]+>/g, " "));
-}
-
-function extractRtfText(rtf: string): string {
-  return rtf
-    .replace(/\\'[0-9a-f]{2}/gi, (hex) => String.fromCharCode(Number.parseInt(hex.slice(2), 16)))
-    .replace(/\\par[d]?\b/g, "\n")
-    .replace(/\\line\b/g, "\n")
-    .replace(/\\tab\b/g, "\t")
-    .replace(/\\[a-z]+-?\d* ?/gi, "")
-    .replace(/\\[^a-z]/gi, "")
-    .replace(/[{}]/g, " ");
 }
 
 function decodeXmlEntities(value: string): string {

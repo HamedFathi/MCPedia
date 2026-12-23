@@ -315,7 +315,7 @@
   - Regression test: test/file-discovery.test.mjs, "discovery applies a nested .gitignore inside a followed directory link" | BH-20261223a-H01-03.patch
   - RED: cc9c85ce49f83266d0da67cc2d477cfaff360313, node --test --test-name-pattern "discovery applies a nested .gitignore inside a followed directory link" test/file-discovery.test.mjs, exit codes 1 and 1, both runs: strictly deep-equal mismatch with extra shared/private.txt
 
-- [ ] BH-20261223a-H03-01
+- [x] BH-20261223a-H03-01
   - Description: Every RTF written by a word processor is indexed with its font table, color table, generator and the full hexadecimal bytes of embedded pictures as if they were prose, polluting retrieval and sending picture bytes to the embedding provider.
   - Location: src/files/documentText.ts:318-327 extractRtfText
   - Contract: README.md:490 says supported document formats (this one listed) 'are extracted to plain text before chunking'; RTF 1.9.1 defines fonttbl, colortbl, pict and \* groups as destinations, not document text.
