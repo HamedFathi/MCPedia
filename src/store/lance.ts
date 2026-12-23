@@ -133,7 +133,8 @@ export class LanceStore {
   async finalizeIndexes(rowCount: number): Promise<void> {
     logger.info("Building full-text index…");
     await this.table.createIndex("text", {
-      config: lancedb.Index.fts(),
+      // The default of 40 drops long identifiers from the index.
+      config: lancedb.Index.fts({ maxTokenLength: 256 }),
     });
     if (rowCount >= this.cfg.search.createVectorIndexThreshold) {
       logger.info("Building vector (IVF-PQ) index…");

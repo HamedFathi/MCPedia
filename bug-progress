@@ -155,7 +155,7 @@
   - Regression test: test/store-open.test.mjs "opening the store reports an empty index when the first indexing run stored no chunks" | BH-20261223a-H14-01.patch
   - RED: cc9c85ce49f83266d0da67cc2d477cfaff360313, node --test test/store-open.test.mjs, exit 1 and 1, both "AssertionError: Missing expected rejection." for /The index is empty or missing\./
 
-- [ ] BH-20261223a-H14-02
+- [x] BH-20261223a-H14-02
   - Description: The full-text index is built with LanceDB defaults, whose maxTokenLength drops long tokens at index time. Searching for an exact 45-character identifier that is present in an indexed chunk gets no full-text match, so the result falls back to vector rank only and the chunk containing the identifier can lose to an unrelated one. Long test, class and method names are common in code. Severity: Medium.
   - Location: src/store/lance.ts:93-95 LanceStore.finalizeIndexes
   - Contract: README Features "Hybrid retrieval with vector search, full-text search, and reciprocal-rank reranking"; src/mcp/server.ts:113 describes the query as "Natural-language or keyword query."; LanceDB indices.d.ts:571 documents "tokens longer than this length will be ignored"
