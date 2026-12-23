@@ -28,8 +28,12 @@ export interface SearchHit {
   score: number;
 }
 
+/** Marks the last complete index while a rebuild writes newer versions of the same table. */
+const PREVIOUS_TAG = "mcpedia-previous";
+
 export class LanceStore {
   private constructor(
+    private readonly db: lancedb.Connection,
     private readonly table: lancedb.Table,
     private readonly cfg: Config,
   ) {}
@@ -52,15 +56,41 @@ export class LanceStore {
     ]);
   }
 
-  /** Create (overwriting any existing table) for a fresh index. */
+  /**
+   * Start a fresh index. Searches keep using the previous one until
+   * finalizeIndexes publishes this one, even if the process dies before that.
+   */
   static async create(paths: RagPaths, cfg: Config): Promise<LanceStore> {
     const db = await lancedb.connect(paths.storeDir(cfg.store.path));
+    // Mode "create" fails on an existing table, so an index that cannot be opened is never overwritten.
+    const current = await db.openTable(cfg.store.tableName).catch(() =>
+      db.createEmptyTable(cfg.store.tableName, LanceStore.buildSchema(cfg.embedding.dimension), { mode: "create" }),
+    );
+    try {
+      const tags = await current.tags();
+      // A tag left by a killed run already marks the last complete index.
+      if (!(PREVIOUS_TAG in (await tags.list()))) {
+        await tags.create(PREVIOUS_TAG, await current.version());
+      }
+    } finally {
+      current.close();
+    }
+    return new LanceStore(db, await LanceStore.emptyTable(db, cfg), cfg);
+  }
+
+  /** Commit an empty latest version and delete the data of unfinished runs; tagged versions stay. */
+  private static async emptyTable(db: lancedb.Connection, cfg: Config): Promise<lancedb.Table> {
     const table = await db.createEmptyTable(
       cfg.store.tableName,
       LanceStore.buildSchema(cfg.embedding.dimension),
       { mode: "overwrite" },
     );
-    return new LanceStore(table, cfg);
+    try {
+      await table.optimize({ cleanupOlderThan: new Date() });
+    } catch (e) {
+      logger.warn(`Could not remove old index data: ${toError(e).message}`);
+    }
+    return table;
   }
 
   /** Open an existing table for search; errors clearly if not indexed. */
@@ -80,14 +110,23 @@ export class LanceStore {
         hint: "Run `mcpedia index` before searching.",
       });
     }
-    return new LanceStore(await db.openTable(cfg.store.tableName), cfg);
+    const table = await db.openTable(cfg.store.tableName);
+    const tags = await table.tags();
+    let previous = (await tags.list())[PREVIOUS_TAG];
+    if (!previous) {
+      // The table may have been opened mid-rebuild and published since, or a rebuild may start now.
+      await table.checkoutLatest();
+      previous = (await tags.list())[PREVIOUS_TAG];
+    }
+    if (previous) await table.checkout(previous.version);
+    return new LanceStore(db, table, cfg);
   }
 
   async addRows(rows: StoreRow[]): Promise<void> {
     if (rows.length) await this.table.add(rows as unknown as Record<string, unknown>[]);
   }
 
-  /** Build FTS (required for hybrid) and, when large enough, a vector index. */
+  /** Build FTS (required for hybrid) and, when large enough, a vector index, then publish. */
   async finalizeIndexes(rowCount: number): Promise<void> {
     logger.info("Building full-text index…");
     await this.table.createIndex("text", {
@@ -98,6 +137,23 @@ export class LanceStore {
       await this.table.createIndex("vector", { config: lancedb.Index.ivfPq() });
     } else {
       logger.debug("Row count below threshold — using exact vector scan.");
+    }
+    if ((await this.table.countRows()) !== rowCount) {
+      throw new McpediaError("The index changed while it was being built.", {
+        hint: "Make sure no other `mcpedia index` is running for this project, then try again.",
+      });
+    }
+    await (await this.table.tags()).delete(PREVIOUS_TAG);
+  }
+
+  /** Drop an unfinished index; searches stay on the previous one. */
+  async discard(): Promise<void> {
+    try {
+      // Without the tag the latest version is the only index, so leave it alone.
+      if (!(PREVIOUS_TAG in (await (await this.table.tags()).list()))) return;
+      (await LanceStore.emptyTable(this.db, this.cfg)).close();
+    } catch (e) {
+      logger.warn(`Could not remove the unfinished index: ${toError(e).message}`);
     }
   }
 

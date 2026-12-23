@@ -525,7 +525,7 @@
   - Regression test: test/legacy-office-errors.test.mjs "legacy Office conversion failure reports the soffice error" | BH-20261223a-H03-13.patch
   - RED: cc9c85ce49f83266d0da67cc2d477cfaff360313, node --test --test-name-pattern "legacy Office conversion failure reports the soffice error" test/legacy-office-errors.test.mjs, exit 1 and 1, message "... requires LibreOffice/soffice in PATH. spawn libreoffice ENOENT" does not match /Command failed: .*soffice/
 
-- [ ] BH-20261223a-H15-01
+- [x] BH-20261223a-H15-01
   - Description: High. A re-index that fails after discovery (provider down, rejected key, wrong dimension, no chunks) destroys the previous good index. The table is overwritten before the first embedding and rows are appended to the live table, so an empty or partial table remains. It later opens as valid: search exits 0 with "No matches." or returns only the files embedded before the failure.
   - Location: src/rag/indexer.ts:29 and :52, runIndex (LanceStore.create overwrites the live table before embedding)
   - Contract: Data-loss invariant: a failed rebuild must not destroy the last good index. LanceStore.open doc: "errors clearly if not indexed" ("The index is empty or missing." plus a hint). README "mcpedia index": builds or rebuilds the searchable index.

@@ -26,7 +26,7 @@ export async function runIndex(paths: RagPaths, cfg: Config): Promise<IndexResul
 
   const chunker = new Chunker(cfg.chunking);
   const embeddings = createEmbeddingProvider(cfg.embedding);
-  const store = await LanceStore.create(paths, cfg); // overwrites existing
+  const store = await LanceStore.create(paths, cfg); // published by finalizeIndexes
 
   let totalChunks = 0;
   try {
@@ -57,6 +57,9 @@ export async function runIndex(paths: RagPaths, cfg: Config): Promise<IndexResul
       throw new McpediaError("No chunks were produced from the discovered files.");
     }
     await store.finalizeIndexes(totalChunks);
+  } catch (e) {
+    await store.discard();
+    throw e;
   } finally {
     store.close();
     chunker.dispose();
