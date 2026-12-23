@@ -425,7 +425,7 @@
   - Regression test: test/opendocument-tracked-changes.test.mjs "OpenDocument tracked deletions are excluded from extracted text" | BH-20261223a-H03-08.patch
   - RED: cc9c85ce49f83266d0da67cc2d477cfaff360313, node --test --test-name-pattern "OpenDocument tracked deletions are excluded from extracted text" test/opendocument-tracked-changes.test.mjs, exits 1 and 1, same output: AssertionError [ERR_ASSERTION]: Expected values to be strictly equal: | + actual - expected | + 'Removed salary figure\n\nCurrent policy' | - 'Current policy' | at TestContext.<anonymous> (file:///C:/Users/hamed/AppData/Local/Temp/claude/s/171132671896/scratchpad/bh/w03/test/opendocument-tracked-changes.test.mjs:28:10) | at async Test.run (node:internal/test_runner/test:1409:7)
 
-- [ ] BH-20261223a-H03-09
+- [x] BH-20261223a-H03-09
   - Description: A password-protected ODF file (per-entry encryption) has its encrypted content.xml bytes decoded as UTF-8 and indexed as document text; the user gets no warning and random bytes are embedded.
   - Location: src/files/documentText.ts:151-155 extractOpenDocumentText
   - Contract: README.md:490 says supported document formats (this one listed) 'are extracted to plain text before chunking'; ciphertext is not plain text. chunker.ts:36-39 warns and skips documents that cannot be extracted.

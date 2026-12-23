@@ -198,6 +198,12 @@ async function readPartRelationships(
 
 async function extractOpenDocumentText(absPath: string): Promise<string> {
   const zip = await JSZip.loadAsync(readFileSync(absPath));
+  const manifest = (await zip.file("META-INF/manifest.xml")?.async("string")) ?? "";
+  // Newer LibreOffice versions encrypt the whole package into one "encrypted-package" entry.
+  if (/\bmanifest:full-path=["'](?:content\.xml|encrypted-package)["'][^>]*>\s*<manifest:encryption-data\b/.test(manifest)) {
+    throw new Error("OpenDocument file is password-protected");
+  }
+
   const content = await zip.file("content.xml")?.async("string");
   // Change history holds deleted text; inserted text stays in the body.
   return content
