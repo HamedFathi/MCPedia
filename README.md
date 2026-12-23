@@ -26,7 +26,7 @@ MCPedia is not a cloud service. The index is local. Cloud providers are contacte
 
 ## Requirements
 
-- Node.js **22 or newer**
+- Node.js **22.12 or newer**
 - npm
 - Ollama for the default fully local setup
 - Windows users: latest **Microsoft Visual C++ v14 Redistributable x64** for native Tree-sitter parsing
