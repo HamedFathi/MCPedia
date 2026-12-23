@@ -24,7 +24,7 @@ llm:
   # Environment variables: OLLAMA_API_KEY | OPENAI_API_KEY | ANTHROPIC_API_KEY | GEMINI_API_KEY (or GOOGLE_API_KEY).
   # Inline example (do not commit): apiKey: "sk-your-key-here"
   apiKey: null
-  temperature: 0.2            # 0.0 is focused; 0.7 is more creative. Allowed range: 0..2.
+  temperature: 0.2            # 0.0 is focused; 0.7 is more creative. Allowed range: 0..2. Not sent to Anthropic, whose API no longer accepts it.
   maxTokens: 8192             # Maximum generated answer tokens. Example for shorter answers: 2048.
   timeoutMs: 120000           # Request timeout in milliseconds. Example for a slow local model: 300000.
   maxRetries: 3               # Retry transient failures. Example to disable retries: 0. Allowed range: 0..10.

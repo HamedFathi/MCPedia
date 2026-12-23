@@ -117,7 +117,7 @@ class AnthropicChat implements ChatProvider {
           role: message.role,
           content: message.content,
         })),
-        ...(this.cfg.temperature === undefined ? {} : { temperature: this.cfg.temperature }),
+        // No temperature: API version 2026-10-21 rejects it with a 400 on every model.
       });
       const text = response.content
         .filter((block) => block.type === "text")

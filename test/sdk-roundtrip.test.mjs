@@ -206,6 +206,9 @@ test("all official SDK provider adapters complete a local round trip", async () 
     assert.match(geminiEmbedding.body, /RETRIEVAL_QUERY/);
     assert.match(geminiEmbedding.body, /"outputDimensionality":3/);
 
+    const anthropicMessage = mock.requests.find((request) => request.url === "/v1/messages");
+    assert.equal("temperature" in JSON.parse(anthropicMessage.body), false);
+
     const urls = mock.requests.map((request) => request.url);
     assert.ok(urls.some((url) => url === "/api/embed"));
     assert.ok(urls.some((url) => url === "/v1/embeddings"));

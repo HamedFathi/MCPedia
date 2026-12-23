@@ -457,9 +457,11 @@ Cloud examples:
 ```yaml
 llm:
   provider: anthropic
-  model: claude-sonnet-4-20250514
+  model: claude-sonnet-5-6
   apiKey: null
 ```
+
+`temperature` is ignored for Anthropic, because its API no longer accepts the parameter.
 
 ```yaml
 llm:
