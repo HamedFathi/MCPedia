@@ -18,7 +18,6 @@ export interface LanguagePackModule {
   cacheDir(): string;
   downloadedLanguages(): string[];
   manifestLanguages(): string[];
-  download(names: string[]): number;
   downloadAll(): number;
   prefetch(names: string[]): void;
 }
@@ -77,26 +76,21 @@ export async function loadLanguagePack(): Promise<LanguagePackModule> {
       logger.success(repair.message);
     }
 
-    const imported = await import("@xberg-io/tree-sitter-language-pack");
-    const candidate = (imported.default ?? imported) as unknown as Partial<LanguagePackModule>;
-    const required: Array<keyof LanguagePackModule> = [
-      "getParser",
-      "hasLanguage",
-      "detectLanguage",
-      "detectLanguageFromContent",
-      "cacheDir",
-      "downloadedLanguages",
-      "manifestLanguages",
-      "download",
-      "downloadAll",
-      "prefetch",
-    ];
-    for (const name of required) {
-      if (typeof candidate[name] !== "function") {
-        throw new Error(`tree-sitter-language-pack did not expose ${String(name)}().`);
-      }
-    }
-    return candidate as LanguagePackModule;
+    const { Pack, detectLanguage, detectLanguageFromContent } = await import(
+      "@xberg-io/tree-sitter-language-pack"
+    );
+    const pack = Pack.new();
+    return {
+      getParser: (name) => pack.parser(name),
+      hasLanguage: (name) => pack.hasLanguage(name),
+      detectLanguage,
+      detectLanguageFromContent,
+      cacheDir: () => pack.cacheDir(),
+      downloadedLanguages: () => pack.downloadedLanguages(),
+      manifestLanguages: () => pack.manifestLanguages(),
+      downloadAll: () => pack.downloadAll(),
+      prefetch: (names) => pack.prefetch(names),
+    };
   })();
   return packPromise;
 }
@@ -124,7 +118,7 @@ function configuredOverride(
 /**
  * Detect a canonical grammar for a file using, in order:
  * 1. user overrides, 2. MCPedia's project-file overrides,
- * 3. the language pack's 306-language path detector, 4. shebang detection.
+ * 3. the language pack's 426-language path detector, 4. shebang detection.
  */
 export async function detectLanguageForFile(
   relPath: string,

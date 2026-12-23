@@ -34,7 +34,7 @@ class FakeNode {
 test("the classic tree-sitter ABI-bound package is not a runtime dependency", () => {
   const pkg = JSON.parse(fs.readFileSync("package.json", "utf8"));
   assert.equal(pkg.dependencies?.["tree-sitter"], undefined);
-  assert.equal(pkg.dependencies?.["@xberg-io/tree-sitter-language-pack"], "1.12.2");
+  assert.equal(pkg.dependencies?.["@xberg-io/tree-sitter-language-pack"], "2.2.0");
 
   const loader = fs.readFileSync("src/chunking/treeSitterLoader.ts", "utf8");
   assert.equal(/from\s+["']tree-sitter["']/.test(loader), false);
@@ -47,6 +47,9 @@ test("the language-pack N-API binding loads through MCPedia's guarded runtime pa
   assert.equal(typeof pack.getParser, "function");
   assert.equal(typeof pack.hasLanguage, "function");
   assert.equal(pack.hasLanguage("javascript"), true);
+
+  const root = pack.getParser("javascript").parse("function alpha() {}\n").rootNode();
+  assert.equal(root.namedChild(0).kind(), "function_declaration");
 });
 
 test("structural chunking consumes the language-pack Parser/Node method API", () => {

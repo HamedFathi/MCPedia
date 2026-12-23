@@ -4,7 +4,7 @@
     "description": "Local codebase RAG and MCP server for searchable, traceable repository knowledge.",
     "type": "module",
     "engines": {
-        "node": ">=22"
+        "node": ">=22.12.0"
     },
     "bin": {
         "mcpedia": "./dist/index.js"
@@ -28,28 +28,28 @@
         "test": "npm run build && node --test test/*.test.mjs"
     },
     "dependencies": {
-        "@anthropic-ai/sdk": "^0.110.0",
-        "@google/genai": "^2.10.0",
-        "@lancedb/lancedb": "^0.31.0",
-        "@modelcontextprotocol/server": "^2.0.0-beta",
-        "@xberg-io/tree-sitter-language-pack": "1.12.2",
-        "apache-arrow": "^18.0.0",
-        "commander": "^13.0.0",
-        "globby": "^14.1.0",
-        "jszip": "^3.10.1",
-        "mammoth": "^1.12.0",
-        "ollama": "^0.6.3",
-        "openai": "^6.45.0",
+        "@anthropic-ai/sdk": "^1.25.0",
+        "@google/genai": "^3.12.0",
+        "@lancedb/lancedb": "^0.42.1",
+        "@modelcontextprotocol/server": "^2.6.0",
+        "@xberg-io/tree-sitter-language-pack": "2.2.0",
+        "apache-arrow": "^21.2.0",
+        "commander": "^15.1.0",
+        "globby": "^17.0.0",
+        "jszip": "^3.10.2",
+        "mammoth": "^1.13.1",
+        "ollama": "^0.6.4",
+        "openai": "^7.82.1",
         "pdf-parse": "^2.4.5",
         "picocolors": "^1.1.1",
-        "tiktoken": "^1.0.20",
-        "yaml": "^2.7.0",
-        "zod": "^4.0.0"
+        "tiktoken": "^1.0.22",
+        "yaml": "^2.9.1",
+        "zod": "^4.6.7"
     },
     "devDependencies": {
-        "@types/node": "^22.0.0",
-        "tsx": "^4.19.0",
-        "typescript": "^5.7.0"
+        "@types/node": "^26.6.12",
+        "tsx": "^4.23.16",
+        "typescript": "^7.1.2"
     },
     "author": "Hamed Fathi",
     "license": "MIT",
