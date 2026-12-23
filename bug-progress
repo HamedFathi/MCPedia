@@ -295,7 +295,7 @@
   - Regression test: test/file-discovery.test.mjs, "discovery skips an unreadable directory that .gitignore ignores" | BH-20261223a-H01-01.patch
   - RED: cc9c85ce49f83266d0da67cc2d477cfaff360313, node --test --test-name-pattern "discovery skips an unreadable directory that .gitignore ignores" test/file-discovery.test.mjs, exit codes 1 and 1, both runs: EPERM: operation not permitted, scandir <temp root>/pgdata
 
-- [ ] BH-20261223a-H01-02
+- [x] BH-20261223a-H01-02
   - Description: An unreadable directory listed in files.exclude still aborts discovery when respectGitignore is true (the default), so exclude cannot be used to work around it.
   - Location: src/files/walker.ts:29 discoverFiles, isGitIgnored walks the project without files.exclude; the same input succeeds with respectGitignore false
   - Contract: README.md:241, files are discovered using files.exclude; an excluded directory must not decide the outcome

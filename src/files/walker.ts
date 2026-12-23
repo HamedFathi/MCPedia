@@ -1,4 +1,5 @@
 import { type Dirent, readdir, readFileSync, statSync } from "node:fs";
+import { realpath } from "node:fs/promises";
 import path from "node:path";
 import { globby, isGitIgnored } from "globby";
 import type { FilesConfig } from "../config/schema.js";
@@ -29,7 +30,22 @@ export async function discoverFiles(root: string, files: FilesConfig): Promise<D
   // globby's `ignore` option prevents globby from reading that file. MCPedia
   // intentionally excludes `.gitignore` from results while still honoring its
   // rules, so discovery and result filtering must remain separate operations.
-  const isIgnoredByGit = files.respectGitignore ? await isGitIgnored({ cwd: root }) : null;
+  // This search does not know files.exclude, so it only records directories it
+  // cannot list; the file search below still fails on any that it has to open.
+  const unlisted = new Map<string, Error>();
+  const isIgnoredByGit = files.respectGitignore
+    ? await isGitIgnored({
+        cwd: root,
+        fs: {
+          readdir: ((dir: string, options: { withFileTypes: true }, done: ReaddirCallback) => {
+            readdir(dir, options, (error, entries) => {
+              if (error) unlisted.set(dir, error);
+              done(null, entries ?? []);
+            });
+          }) as typeof readdir,
+        },
+      })
+    : null;
 
   // Credential names match in any letter case (server.PEM); other patterns stay case-sensitive.
   // Only patterns still configured apply, so removing one keeps working.
@@ -53,6 +69,18 @@ export async function discoverFiles(root: string, files: FilesConfig): Promise<D
       }) as typeof readdir,
     },
   });
+
+  // Rules may be missing for files below an unlisted directory (reached by a
+  // literal include, or listed on the second try): fail instead of indexing them.
+  if (unlisted.size > 0) {
+    const realRoot = await realpath(root);
+    for (const rel of matched) {
+      if (isIgnoredByGit?.(rel)) continue;
+      for (const [dir, error] of unlisted) {
+        if (!path.relative(dir, path.join(realRoot, rel)).startsWith(`..${path.sep}`)) throw error;
+      }
+    }
+  }
 
   const allow = new Set(files.extensions.map((e) => e.toLowerCase()));
   const out: DiscoveredFile[] = [];

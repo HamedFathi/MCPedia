@@ -136,3 +136,21 @@ test("discovery skips an unreadable directory that .gitignore ignores", {
     fs.rmSync(root, { recursive: true, force: true });
   }
 });
+
+test("discovery skips an unreadable directory that files.exclude excludes", {
+  skip: process.getuid?.() === 0 ? "root bypasses directory permissions" : false,
+}, async () => {
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), "mcpedia-discovery-"));
+  let restore = () => {};
+  try {
+    write(root, "src/app.ts", "export const answer = 42;\n");
+    write(root, "pgdata/base.txt", "database\n");
+    restore = denyDirectoryListing(path.join(root, "pgdata"));
+
+    const files = await discoverFiles(root, filesSchema.parse({ exclude: ["pgdata/**"] }));
+    assert.deepEqual(files.map((file) => file.relPath), ["src/app.ts"]);
+  } finally {
+    restore();
+    fs.rmSync(root, { recursive: true, force: true });
+  }
+});
