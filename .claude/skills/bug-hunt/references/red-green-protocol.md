@@ -23,7 +23,7 @@ Use BH-<run>-H<number>-<sequence> IDs. Write the following detail lines to a pri
   - RED: <baseline SHA, exact command, two exit codes and matching output>
 ```
 
-Run `python3 "$HELPER" "$LEDGER" add "$ID" "$DETAILS"` immediately. The helper adds one unchecked Markdown item under the run. Confirm the ID appears once. Never directly overwrite the shared file. Report lock timeouts to the coordinator. Only recover a stale lock after confirming no live writer. If agent permissions prevent direct access, send the complete entry to the coordinator for immediate insertion with the same helper.
+Run `python "$HELPER" "$LEDGER" add "$ID" "$DETAILS"` immediately. The helper adds one unchecked Markdown item under the run. Confirm the ID appears once. Never directly overwrite the shared file. Report lock timeouts to the coordinator. Only recover a stale lock after confirming no live writer. If agent permissions prevent direct access, send the complete entry to the coordinator for immediate insertion with the same helper.
 
 ## Fixer
 

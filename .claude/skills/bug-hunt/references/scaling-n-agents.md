@@ -38,7 +38,7 @@ Normally run the full suite once for the baseline and once on the final integrat
 
 ```bash
 set -e
-python3 "$HELPER" "$LEDGER" check "$ID"
+python "$HELPER" "$LEDGER" check "$ID"
 git add -- bug-progress
 git diff --cached --check
 git diff --cached

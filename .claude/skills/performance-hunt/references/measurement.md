@@ -20,8 +20,8 @@ Use at least 12 independent matched pairs per experiment. Preselect the count. B
 Write CSV with header `before,after`, one pair per row in the same units. For discovery against a known-good reference, put reference first and current second. For absolute positive budgets use the fixed budget in the first column and independent observed values in the second. For optimization put current parent first and patched revision second. For final validation use the original baseline first and integrated revision second.
 
 ```bash
-python3 "$COMPARE" latency.csv --direction lower --floor 5
-python3 "$COMPARE" throughput.csv --direction higher --floor -2
+python "$COMPARE" latency.csv --direction lower --floor 5
+python "$COMPARE" throughput.csv --direction higher --floor -2
 ```
 
 These illustrative thresholds require at least 5% latency reduction and allow up to 2% throughput loss. Replace with justified project criteria. Positive gain is better. The helper reports marginal medians and a conservative two-sided 95% order-statistic interval for median paired percentage gain. For discovery require a definite fail against the allowable floor, e.g. zero for an absolute budget. For remediation require a pass against a positive gain floor and separately recheck the original budget and all guardrails. Exit 0 means pass, 1 means fail or inconclusive (inspect JSON), 2 means invalid input. Never treat inconclusive as proof. Do not repeatedly resample until a desired verdict appears.
@@ -44,4 +44,4 @@ Use PH-<run>-H<number>-<sequence>. Stage only a single issue's tests, fixture an
   - Guardrails: <correctness checks, secondary metrics and tolerances>
 ```
 
-Run `python3 "$HELPER" "$LEDGER" add "$ID" "$DETAILS"` immediately. Confirm one unchecked entry. Never overwrite another writer. On access failure submit the complete record to the coordinator for immediate insertion. Report lock timeouts and verify there is no live writer before recovering stale locks. Only the coordinator uses check or reopen.
+Run `python "$HELPER" "$LEDGER" add "$ID" "$DETAILS"` immediately. Confirm one unchecked entry. Never overwrite another writer. On access failure submit the complete record to the coordinator for immediate insertion. Report lock timeouts and verify there is no live writer before recovering stale locks. Only the coordinator uses check or reopen.
