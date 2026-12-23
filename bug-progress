@@ -646,7 +646,7 @@
   - Regression test: test/search-top-k.test.mjs "search rejects a --top-k value that is not a positive integer" | BH-20261223a-H19-01.patch
   - RED: cc9c85ce49f83266d0da67cc2d477cfaff360313, node --test test/search-top-k.test.mjs, exit codes 1 and 1, AssertionError "--top-k -1 must not print results", 4 hits instead of empty output
 
-- [ ] BH-20261223a-H19-03
+- [x] BH-20261223a-H19-03
   - Description: handleFatal returns early for McpediaError, so its cause is never logged, even with --verbose. A failed provider call only says "fetch failed", and an invalid YAML file gives no line or reason; verbose adds nothing for diagnosis.
   - Location: src/index.ts handleFatal (McpediaError branch ignores e.cause and skips logger.debug)
   - Contract: README "Which command should I use?": "Use verbose mode when diagnosing discovery, chunking, embeddings, or provider calls", with mcpedia --verbose index.

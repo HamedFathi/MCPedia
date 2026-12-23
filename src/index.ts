@@ -99,9 +99,31 @@ function handleFatal(e: unknown): never {
   if (isMcpediaError(e)) {
     logger.error(e.message);
     if (e.hint) logger.info(e.hint);
+    logCauses(e);
     process.exit(e.exitCode);
   }
   logger.error(toError(e).message);
   logger.debug(toError(e).stack ?? "");
+  logCauses(toError(e));
   process.exit(1);
+}
+
+/** Log messages and codes only: SDK error objects can hold request headers and keys. */
+function logCauses(error: Error): void {
+  let cause = error.cause;
+  // The depth limit guards against cyclic causes.
+  for (let depth = 0; cause && depth < 10; depth++) {
+    const { name, message, code, cause: next }: NodeJS.ErrnoException = toError(cause);
+    logger.debug(`Caused by: ${safeFirstLine(message) || name}${code ? ` [${code}]` : ""}`);
+    cause = next;
+  }
+}
+
+/** Later lines can quote config.yaml; URLs and rejected header values can hold credentials. */
+function safeFirstLine(message: string): string {
+  return message
+    .replace(/(Headers\.\w+: )".*"/s, '$1"***"')
+    .replace(/\/\/[^\s/]*@/g, "//***@")
+    .split("\n", 1)[0]!
+    .trim();
 }
