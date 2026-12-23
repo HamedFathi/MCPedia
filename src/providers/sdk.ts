@@ -64,7 +64,11 @@ function isTransientSdkError(error: unknown): boolean {
     typeof record.response === "object" && record.response !== null
       ? (record.response as Record<string, unknown>)
       : {};
-  const status = numberValue(record.status) ?? numberValue(record.statusCode) ?? numberValue(response.status);
+  const status =
+    numberValue(record.status) ??
+    numberValue(record.statusCode) ??
+    numberValue(record.status_code) ?? // ResponseError from the ollama package
+    numberValue(response.status);
   if (status !== undefined) {
     if ([408, 409, 425, 429].includes(status)) return true;
     return status >= 500;
