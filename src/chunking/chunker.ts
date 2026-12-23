@@ -8,7 +8,7 @@ import {
   isSupportedDocumentExtension,
 } from "../files/documentText.js";
 import { Tokenizer } from "./tokenizer.js";
-import { RecursiveTextSplitter } from "./recursiveTextSplitter.js";
+import { RecursiveTextSplitter, lineRange } from "./recursiveTextSplitter.js";
 import { getParserFor } from "./treeSitterLoader.js";
 import { chunkCode } from "./codeChunker.js";
 import type { FileChunks, Chunk } from "./types.js";
@@ -65,9 +65,9 @@ export class Chunker {
     }
 
     // Text fallback (markdown, plain text, or unsupported/failed code).
-    const chunks: Chunk[] = this.textSplitter.split(source).map((text) => ({
-      text,
-      ...lineRange(source, text),
+    const chunks: Chunk[] = this.textSplitter.splitWithOffsets(source).map((piece) => ({
+      text: piece.text,
+      ...lineRange(source, piece),
     }));
     return {
       relPath: file.relPath,
@@ -80,12 +80,4 @@ export class Chunker {
   dispose(): void {
     this.tokenizer.free();
   }
-}
-
-/** Approximate 1-based line range of a chunk within its source. */
-function lineRange(source: string, chunk: string): { startLine: number; endLine: number } {
-  const idx = source.indexOf(chunk.slice(0, 64));
-  const start = idx < 0 ? 0 : source.slice(0, idx).split("\n").length;
-  const lines = chunk.split("\n").length;
-  return { startLine: Math.max(1, start), endLine: Math.max(1, start) + lines - 1 };
 }

@@ -7,6 +7,12 @@ export interface TextSplitterOptions {
   keepSeparator?: boolean;
 }
 
+/** Text and its UTF-16 offset in the string that was split. */
+export interface TextPiece {
+  text: string;
+  start: number;
+}
+
 /** Rich, markdown- and code-aware default separators, tried in order. */
 export const DEFAULT_SEPARATORS: string[] = [
   "\n# ",
@@ -32,6 +38,17 @@ export const DEFAULT_SEPARATORS: string[] = [
 
 function escapeRegExp(s: string): string {
   return s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+}
+
+/** 1-based, inclusive line range of a piece in the string it was split from. */
+export function lineRange(source: string, piece: TextPiece): { startLine: number; endLine: number } {
+  const start = piece.start + leadingWhitespace(piece.text);
+  const startLine = source.slice(0, start).split("\n").length;
+  return { startLine, endLine: startLine + piece.text.trim().split("\n").length - 1 };
+}
+
+function leadingWhitespace(text: string): number {
+  return text.length - text.trimStart().length;
 }
 
 /**
@@ -63,10 +80,27 @@ export class RecursiveTextSplitter {
   }
 
   split(text: string): string[] {
-    return this.recurse(text, this.separators).filter((c) => c.trim().length > 0);
+    return this.splitWithOffsets(text).map((c) => c.text);
   }
 
-  private splitWithSeparator(text: string, sep: string): string[] {
+  /** Like split(), but each chunk also carries its position in `text`. */
+  splitWithOffsets(text: string): TextPiece[] {
+    return this.recurse({ text, start: 0 }, this.separators).filter((c) => c.text.trim().length > 0);
+  }
+
+  private splitWithSeparator(piece: TextPiece, sep: string): TextPiece[] {
+    const gap = this.keepSeparator ? 0 : sep.length;
+    let start = piece.start;
+    return this.splitText(piece.text, sep)
+      .map((text) => {
+        const part = { text, start };
+        start += text.length + gap;
+        return part;
+      })
+      .filter((p) => p.text !== "");
+  }
+
+  private splitText(text: string, sep: string): string[] {
     if (sep === "") return Array.from(text);
     const escaped = escapeRegExp(sep);
     if (this.keepSeparator) {
@@ -76,13 +110,13 @@ export class RecursiveTextSplitter {
       for (let i = 1; i < parts.length; i += 2) {
         merged.push((parts[i] ?? "") + (parts[i + 1] ?? ""));
       }
-      return [parts[0] ?? "", ...merged].filter((s) => s !== "");
+      return [parts[0] ?? "", ...merged];
     }
-    return text.split(new RegExp(escaped)).filter((s) => s !== "");
+    return text.split(new RegExp(escaped));
   }
 
-  private recurse(text: string, separators: string[]): string[] {
-    const finalChunks: string[] = [];
+  private recurse(source: TextPiece, separators: string[]): TextPiece[] {
+    const finalChunks: TextPiece[] = [];
 
     // Choose the first separator that occurs in the text (else the last, "").
     let separator = separators[separators.length - 1] ?? "";
@@ -93,19 +127,19 @@ export class RecursiveTextSplitter {
         separator = s;
         break;
       }
-      if (new RegExp(escapeRegExp(s)).test(text)) {
+      if (new RegExp(escapeRegExp(s)).test(source.text)) {
         separator = s;
         remaining = separators.slice(i + 1);
         break;
       }
     }
 
-    const splits = this.splitWithSeparator(text, separator);
+    const splits = this.splitWithSeparator(source, separator);
     const mergeSep = this.keepSeparator ? "" : separator;
 
-    let good: string[] = [];
+    let good: TextPiece[] = [];
     for (const piece of splits) {
-      if (this.len(piece) < this.chunkSize) {
+      if (this.len(piece.text) < this.chunkSize) {
         good.push(piece);
         continue;
       }
@@ -121,21 +155,24 @@ export class RecursiveTextSplitter {
   }
 
   /** Greedy merge of small pieces into chunkSize-bounded chunks with overlap. */
-  private mergeSplits(splits: string[], separator: string): string[] {
+  private mergeSplits(splits: TextPiece[], separator: string): TextPiece[] {
     const sepLen = this.len(separator);
-    const docs: string[] = [];
-    let current: string[] = [];
+    const docs: TextPiece[] = [];
+    let current: TextPiece[] = [];
     let total = 0;
 
-    const join = (parts: string[]): string => parts.join(separator).trim();
+    const pushDoc = (parts: TextPiece[]): void => {
+      const joined = parts.map((p) => p.text).join(separator);
+      const text = joined.trim();
+      if (text) docs.push({ text, start: parts[0]!.start + leadingWhitespace(joined) });
+    };
 
     for (const piece of splits) {
-      const pieceLen = this.len(piece);
+      const pieceLen = this.len(piece.text);
       const withSep = total + pieceLen + (current.length > 0 ? sepLen : 0);
 
       if (withSep > this.chunkSize && current.length > 0) {
-        const doc = join(current);
-        if (doc) docs.push(doc);
+        pushDoc(current);
 
         // Shrink from the front to establish the overlap window.
         while (
@@ -143,7 +180,7 @@ export class RecursiveTextSplitter {
           (total + pieceLen + (current.length > 0 ? sepLen : 0) > this.chunkSize && total > 0)
         ) {
           const first = current[0]!;
-          total -= this.len(first) + (current.length > 1 ? sepLen : 0);
+          total -= this.len(first.text) + (current.length > 1 ? sepLen : 0);
           current.shift();
         }
       }
@@ -152,8 +189,7 @@ export class RecursiveTextSplitter {
       total += pieceLen + (current.length > 1 ? sepLen : 0);
     }
 
-    const last = join(current);
-    if (last) docs.push(last);
+    pushDoc(current);
     return docs;
   }
 }

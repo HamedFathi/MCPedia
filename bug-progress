@@ -35,7 +35,7 @@
   - Regression test: test/config-env.test.mjs "Gemini uses GOOGLE_API_KEY when GEMINI_API_KEY is set but empty" and "Gemini uses its default base URL when GEMINI_BASE_URL is set but empty" | BH-20261223a-H09-01.patch
   - RED: cc9c85ce49f83266d0da67cc2d477cfaff360313, node --test --test-name-pattern "set but empty" test/config-env.test.mjs, exit 1 and 1, both runs: "Gemini requires an API key." and "Gemini content generation failed: Invalid URL"
 
-- [ ] BH-20261223a-H06-01
+- [x] BH-20261223a-H06-01
   - Description: Text chunks whose first 64 characters also occur earlier in the file are stored with the line range of the earlier occurrence, so search hits and `path:startLine-endLine` citations from ask point at unrelated lines.
   - Location: src/chunking/chunker.ts:87, lineRange (called from Chunker.chunkFile line 68)
   - Contract: src/chunking/types.ts Chunk.startLine/endLine "1-based, inclusive"; README "Store file path, line range"; src/rag/asker.ts tells the model to cite path:startLine-endLine. The "approximate" doc comment does not cover naming another section.
