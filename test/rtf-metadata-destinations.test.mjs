@@ -31,3 +31,9 @@ test("RTF with unbalanced groups or truncated escapes still extracts without fai
   assert.match(await extract("sample.rtf", String.raw`{\rtf1 one}}} two {\b three\'z \bin999999999999 x`), /^one\s+two\s+three/);
   assert.equal(await extract("sample.rtf", "{\\rtf1 end\\"), "end");
 });
+
+test("RTF equations and legacy text boxes stay in the extracted text", async () => {
+  const text = await extract("sample.rtf", String.raw`{\rtf1 before {\mmath{\*\moMathPara{\*\moMath{\mr x=42}}}} after\par{\*\do\dobxpage{\dptxbx{\dptxbxtext boxed words\par}}}end}`);
+  assert.match(text, /before\s+x=42\s+after/);
+  assert.match(text, /^boxed words$/m);
+});

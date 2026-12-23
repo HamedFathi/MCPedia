@@ -14,7 +14,10 @@ const SKIPPED_DESTINATIONS = new Set([
 ]);
 
 /** Kept destinations whose text is separate from the text around them. */
-const SEPARATE_DESTINATIONS = /^(?:footnote|shptxt|(?:header|footer)[lrf]?)$/;
+const SEPARATE_DESTINATIONS = /^(?:footnote|shptxt|dptxbxtext|(?:header|footer)[lrf]?)$/;
+
+/** Starred destinations that wrap body text: text boxes (new and legacy) and equations. */
+const KEPT_STARRED = /^(?:shpinst|do|moMath(?:Para)?)$/;
 
 /** Control words that stand for text or end a line or cell. \pard is absent: it only resets formatting. */
 const TEXT_WORDS = new Map([
@@ -106,8 +109,7 @@ export function extractRtfText(rtf: Buffer): string {
     } else if (fallback > 0) {
       fallback--;
     } else if (word) {
-      // \shpinst is the one starred destination that wraps body text (text boxes).
-      if (SKIPPED_DESTINATIONS.has(word) || (starred && word !== "shpinst")) group.skipped = true;
+      if (SKIPPED_DESTINATIONS.has(word) || (starred && !KEPT_STARRED.test(word))) group.skipped = true;
       else if (SEPARATE_DESTINATIONS.test(word)) out += group.end = "\n";
       else if (word === "uc") group.uc = Math.max(0, Number(param ?? 1));
       else if (word === "ansicpg") decoder = codePageDecoder(Number(param));
