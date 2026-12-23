@@ -605,7 +605,7 @@
   - Regression test: test/readme-guide.test.mjs "README JSON configuration examples are valid JSON" | BH-20261223a-H20-01.patch
   - RED: cc9c85ce49f83266d0da67cc2d477cfaff360313, node --test --test-name-pattern "README JSON configuration examples" test/readme-guide.test.mjs, exit 1 and 1, same "JSON example at README line 829 must parse"
 
-- [ ] BH-20261223a-H20-02
+- [x] BH-20261223a-H20-02
   - Also reported as: BH-20261223a-H19-02 (duplicate, same trigger and cause)
   - Description: (Low) When both a positional root and --root are given, mcpedia mcp serves --root although the README ranks the positional root first, so the server can expose a different repository than documented.
   - Location: src/index.ts mcp command action (root: options.root ?? root)

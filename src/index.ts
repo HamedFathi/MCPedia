@@ -78,7 +78,7 @@ program
   .option("-r, --root <path>", "project root containing .rag/config.yaml; use this for multiple MCPedia servers in one client")
   .description("Start a standalone stdio MCP server (search + tree) for a project.")
   .action(wrap((root: string | undefined, options) =>
-    mcpCommand({ root: options.root ?? root }),
+    mcpCommand({ root: root?.trim() || options.root }),
   ));
 
 program.parseAsync(process.argv).catch(handleFatal);
