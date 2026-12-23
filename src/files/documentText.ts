@@ -83,7 +83,7 @@ function normalizeExtension(extOrPath: string): string {
 async function extractPdfText(absPath: string): Promise<string> {
   const parser = new PDFParse({ data: readFileSync(absPath) });
   try {
-    const result = await parser.getText();
+    const result = await parser.getText({ pageJoiner: "" });
     return result.text;
   } finally {
     await parser.destroy();
