@@ -636,7 +636,7 @@
   - Regression test: test/documented-models.test.mjs "documented cloud configurations use models that the installed SDKs do not list as retired" | BH-20261223a-H20-04.patch
   - RED: cc9c85ce49f83266d0da67cc2d477cfaff360313, node --test test/documented-models.test.mjs, exit 1 and 1, same deepEqual mismatch listing the three models
 
-- [ ] BH-20261223a-H19-01
+- [x] BH-20261223a-H19-01
   - Description: search does not validate -k/--top-k. A negative value succeeds and prints a wrong number of results (all candidates but the last); fractions are silently truncated; 0 and 5abc surface a native engine error that never names the option.
   - Location: src/cli/search.ts:11 searchCommand (Number(opts.topK) unvalidated)
   - Contract: README "mcpedia search": --top-k <n> is "Number of final results"; config search.topK and the MCP topK input both require a positive integer.

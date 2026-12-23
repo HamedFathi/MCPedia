@@ -1,4 +1,5 @@
 import pc from "picocolors";
+import { McpediaError } from "../core/errors.js";
 import { resolveRagPaths, requireInitialized } from "../core/paths.js";
 import { loadConfig } from "../config/loader.js";
 import { runSearch } from "../rag/searcher.js";
@@ -8,7 +9,7 @@ export async function searchCommand(query: string, opts: { topK?: string }): Pro
   const paths = resolveRagPaths();
   requireInitialized(paths);
   const cfg = loadConfig(paths);
-  const topK = opts.topK ? Number(opts.topK) : cfg.search.topK;
+  const topK = parseTopK(opts.topK) ?? cfg.search.topK;
 
   const hits = await runSearch(paths, cfg, query, topK);
   if (hits.length === 0) {
@@ -26,4 +27,15 @@ export async function searchCommand(query: string, opts: { topK?: string }): Pro
     );
     process.stdout.write(`${h.text.trim()}\n\n`);
   }
+}
+
+function parseTopK(value: string | undefined): number | undefined {
+  if (value === undefined) return undefined;
+  const parsed = Number(value);
+  if (!Number.isInteger(parsed) || parsed <= 0) {
+    throw new McpediaError("--top-k must be a positive integer.", {
+      hint: "Omit it to use search.topK from .rag/config.yaml, or use values such as 1, 5, or 20.",
+    });
+  }
+  return parsed;
 }
