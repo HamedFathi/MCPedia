@@ -595,7 +595,7 @@
   - Regression test: test/tree.test.mjs "tree command rejects a blank max-depth value instead of printing a zero-depth tree" | BH-20261223a-H17-04.patch (in C:/Users/hamed/AppData/Local/Temp/claude/s/171132671896/scratchpad/bh/art/h17)
   - RED: cc9c85ce49f83266d0da67cc2d477cfaff360313, node --test --test-name-pattern "tree command rejects a blank max-depth value instead of printing a zero-depth tree" test/tree.test.mjs, exit 1 and 1, both: 0 !== 1 exit status
 
-- [ ] BH-20261223a-H20-01
+- [x] BH-20261223a-H20-01
   - Description: (Medium) The README "If the mcpedia command is not found" VS Code configuration contains an unescaped backslash ("C:\Projects\\MyKnowledgeBase"), so it is not valid JSON and fails when copied into mcp.json. It is the fallback for users whose normal setup already failed.
   - Location: README.md:838, JSON block opening at line 829
   - Contract: README presents the block as a working mcp.json; all other README JSON blocks parse and escape the same path correctly.
@@ -736,3 +736,14 @@
 | BH-20261223a-H20-04 | Medium | retired model in an example | - | examples/configs/openai.yaml, README.md, test/documented-models.test.mjs | docs | proof patch only, no permanent test (review) |
 | BH-20261223a-H20-01 | Low | unescaped backslash | H20-04 | README.md, test/readme-guide.test.mjs | docs | `node --test test/readme-guide.test.mjs` |
 | BH-20261223a-H20-03 | Low | removed npm command | H20-01 | README.md, test/readme-guide.test.mjs | docs | `node --test test/readme-guide.test.mjs` |
+| BH-20261223a-H12-04 | Medium | schema default sent as if configured | H12-03 | src/config/schema.ts, src/providers/llm.ts, test/openai-temperature.test.mjs | providers | `node --test test/openai-temperature.test.mjs` |
+
+- [ ] BH-20261223a-H12-04
+  - Description: (Medium) A user who configures no llm.temperature still sends temperature 0.2 on every OpenAI request and cannot omit it: a missing value becomes 0.2 and null is rejected. OpenAI documents that models and reasoning efforts that require the default of 1 can reject a custom temperature, so ask can fail with them. That a particular model rejects 0.2 is inferred, not observed; the live API was not called.
+  - Location: src/config/schema.ts:36 llmSchema.temperature default(0.2); sent by src/providers/llm.ts:88 OpenAIChat.complete
+  - Contract: https://developers.openai.com/api/reference/resources/responses/methods/create "omit `temperature` if your model and reasoning effort require the default of `1`". The model pages for gpt-6.1-terra and gpt-6-luna give "medium (default)" reasoning effort but do not state that they reject 0.2.
+  - Reproduction steps: 1. write .rag/config.yaml with llm provider openai, model, apiKey and a local baseUrl, without temperature 2. load it with loadConfig and call the chat provider's complete() against a local stub 3. node --test --test-name-pattern "omit temperature" test/openai-temperature.test.mjs
+  - Expected behavior: the request body has no temperature; an explicitly configured temperature is still sent.
+  - Actual behavior: the request body has temperature 0.2. An explicit 0.7 is sent correctly.
+  - Regression test: test/openai-temperature.test.mjs "OpenAI requests omit temperature when the config does not set one" | BH-20261223a-H12-04.patch
+  - RED: 8e12b01fd0e1e3e232112612c432ee921a27a824, node --test --test-name-pattern "omit temperature" test/openai-temperature.test.mjs, exits 1 and 1, both strictEqual actual 0.2 expected undefined

@@ -41,3 +41,12 @@ test("README explains recommended low-signal exclusions without disabling gitign
   assert.match(readme, /\.env\.example remains indexable/);
   assert.match(readme, /Every exclusion is visible in `\.rag\/config\.yaml` and is removable/);
 });
+
+test("README JSON configuration examples are valid JSON", () => {
+  const blocks = [...readme.matchAll(/```json\r?\n([\s\S]*?)```/g)];
+  assert.ok(blocks.length > 0);
+  for (const block of blocks) {
+    const line = readme.slice(0, block.index).split("\n").length;
+    assert.doesNotThrow(() => JSON.parse(block[1]), `JSON example at README line ${line} must parse`);
+  }
+});

@@ -837,7 +837,7 @@ Use the explicit Node entry point from your global npm install:
       "args": [
         "C:\\Users\\YourName\\AppData\\Roaming\\npm\\node_modules\\mcpedia\\dist\\index.js",
         "mcp",
-        "C:\Projects\\MyKnowledgeBase"
+        "C:\\Projects\\MyKnowledgeBase"
       ],
       "cwd": "C:\\Projects\\MyKnowledgeBase"
     }
