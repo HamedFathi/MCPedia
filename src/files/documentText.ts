@@ -132,7 +132,8 @@ async function extractPresentationText(absPath: string): Promise<string> {
   const zip = await JSZip.loadAsync(readFileSync(absPath));
   const parts: string[] = [];
   const slidePaths = await readSlidePaths(zip);
-  const notePaths = Object.keys(zip.files)
+  const slideNumberByNotePath = new Map<string, number>();
+  const namedNotePaths = Object.keys(zip.files)
     .filter((name) => /^ppt\/notesSlides\/notesSlide\d+\.xml$/i.test(name))
     .sort(naturalPathSort);
   const chartAndDiagramPaths = Object.keys(zip.files)
@@ -143,12 +144,18 @@ async function extractPresentationText(absPath: string): Promise<string> {
     const xml = await zip.file(slidePath)?.async("string");
     const slideText = xml ? extractXmlText(xml) : "";
     if (slideText) parts.push(`Slide ${index + 1}\n${slideText}`);
+
+    for (const rel of await readPartRelationships(zip, slidePath)) {
+      if (rel.type?.endsWith("/notesSlide")) slideNumberByNotePath.set(rel.path, index + 1);
+    }
   }
 
-  for (const [index, notePath] of notePaths.entries()) {
+  // Notes that no slide refers to come last and unnumbered, so they are not read as another slide's notes.
+  for (const notePath of new Set([...slideNumberByNotePath.keys(), ...namedNotePaths])) {
     const xml = await zip.file(notePath)?.async("string");
     const noteText = xml ? extractXmlText(xml) : "";
-    if (noteText) parts.push(`Speaker notes ${index + 1}\n${noteText}`);
+    const label = `Speaker notes ${slideNumberByNotePath.get(notePath) ?? ""}`.trim();
+    if (noteText) parts.push(`${label}\n${noteText}`);
   }
 
   for (const extraPath of chartAndDiagramPaths) {
@@ -178,13 +185,14 @@ async function readSlidePaths(zip: JSZip): Promise<string[]> {
 async function readPartRelationships(
   zip: JSZip,
   partPath: string,
-): Promise<Array<{ id: string | undefined; path: string }>> {
+): Promise<Array<{ id: string | undefined; type: string | undefined; path: string }>> {
   const { dir, base } = path.posix.parse(partPath);
   const relsXml = (await zip.file(`${dir}/_rels/${base}.rels`)?.async("string")) ?? "";
   return [...relsXml.matchAll(/<(?:\w+:)?Relationship\b([^>]*)>/g)].map((match) => {
     const attrs = parseXmlAttributes(match[1] ?? "");
     // Targets are relative to the part's folder, or absolute from the package root.
-    return { id: attrs.get("Id"), path: path.posix.resolve(`/${dir}`, attrs.get("Target") ?? "").slice(1) };
+    const target = path.posix.resolve(`/${dir}`, attrs.get("Target") ?? "").slice(1);
+    return { id: attrs.get("Id"), type: attrs.get("Type"), path: target };
   });
 }
 

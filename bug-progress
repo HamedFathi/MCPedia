@@ -235,7 +235,7 @@
   - Regression test: test/presentation-slide-order.test.mjs "pptx slides are numbered in presentation order when part names are in another order" | C:/Users/hamed/AppData/Local/Temp/claude/s/171132671896/scratchpad/bh/art/h04/BH-20261223a-H04-05.patch
   - RED: cc9c85ce49f83266d0da67cc2d477cfaff360313; node --test --test-name-pattern "pptx slides are numbered in presentation order when part names are in another order" test/presentation-slide-order.test.mjs; exit codes 1 and 1; same AssertionError both runs (output C:/Users/hamed/AppData/Local/Temp/claude/s/171132671896/scratchpad/bh/art/h04/BH-20261223a-H04-05.red1.txt, .red2.txt)
 
-- [ ] BH-20261223a-H04-06
+- [x] BH-20261223a-H04-06
   - Description: Speaker notes are numbered by their position among note files, not by slide. When only some slides have notes (note parts are created per annotated slide), the notes of slide 2 are labelled 'Speaker notes 1' and read as belonging to slide 1.
   - Location: src/files/documentText.ts:136 extractPresentationText (notePaths index)
   - Contract: The output's own numbering, parallel to 'Slide N'; ECMA-376 links notes to a slide through the slide part's notesSlide relationship
