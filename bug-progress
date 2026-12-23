@@ -225,7 +225,7 @@
   - Regression test: test/spreadsheet-cell-entities.test.mjs "xlsx text keeps a literal entity shown in a formula result cell" | C:/Users/hamed/AppData/Local/Temp/claude/s/171132671896/scratchpad/bh/art/h04/BH-20261223a-H04-04.patch
   - RED: cc9c85ce49f83266d0da67cc2d477cfaff360313; node --test --test-name-pattern "xlsx text keeps a literal entity shown in a formula result cell" test/spreadsheet-cell-entities.test.mjs; exit codes 1 and 1; same AssertionError both runs (output C:/Users/hamed/AppData/Local/Temp/claude/s/171132671896/scratchpad/bh/art/h04/BH-20261223a-H04-04.red1.txt, .red2.txt)
 
-- [ ] BH-20261223a-H04-05
+- [x] BH-20261223a-H04-05
   - Description: Slides are ordered and labelled by part file name, not by the presentation's slide list. A deck reordered by a tool that keeps part names (for example the Open XML SDK, where a move only edits sldIdLst) is indexed with wrong 'Slide N' labels and wrong order.
   - Location: src/files/documentText.ts:120 extractPresentationText (naturalPathSort of slide paths)
   - Contract: The output's own 'Slide N' label; ECMA-376 sldIdLst defines slide order, part names do not

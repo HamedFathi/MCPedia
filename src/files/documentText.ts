@@ -131,9 +131,7 @@ async function extractSpreadsheetText(absPath: string): Promise<string> {
 async function extractPresentationText(absPath: string): Promise<string> {
   const zip = await JSZip.loadAsync(readFileSync(absPath));
   const parts: string[] = [];
-  const slidePaths = Object.keys(zip.files)
-    .filter((name) => /^ppt\/slides\/slide\d+\.xml$/i.test(name))
-    .sort(naturalPathSort);
+  const slidePaths = await readSlidePaths(zip);
   const notePaths = Object.keys(zip.files)
     .filter((name) => /^ppt\/notesSlides\/notesSlide\d+\.xml$/i.test(name))
     .sort(naturalPathSort);
@@ -160,6 +158,34 @@ async function extractPresentationText(absPath: string): Promise<string> {
   }
 
   return parts.join("\n\n");
+}
+
+/** Slide parts in presentation order, followed by any the slide list does not reach, in file-name order. */
+async function readSlidePaths(zip: JSZip): Promise<string[]> {
+  const presentationXml = (await zip.file("ppt/presentation.xml")?.async("string")) ?? "";
+  const rels = await readPartRelationships(zip, "ppt/presentation.xml");
+  const listed = [...presentationXml.matchAll(/<(?:\w+:)?sldId\b([^>]*)>/g)].flatMap((match) => {
+    const relId = parseXmlAttributes(match[1] ?? "").get("r:id");
+    const slidePath = rels.find((rel) => rel.id === relId)?.path;
+    return slidePath && zip.file(slidePath) ? [slidePath] : [];
+  });
+  const named = Object.keys(zip.files)
+    .filter((name) => /^ppt\/slides\/slide\d+\.xml$/i.test(name))
+    .sort(naturalPathSort);
+  return [...new Set([...listed, ...named])];
+}
+
+async function readPartRelationships(
+  zip: JSZip,
+  partPath: string,
+): Promise<Array<{ id: string | undefined; path: string }>> {
+  const { dir, base } = path.posix.parse(partPath);
+  const relsXml = (await zip.file(`${dir}/_rels/${base}.rels`)?.async("string")) ?? "";
+  return [...relsXml.matchAll(/<(?:\w+:)?Relationship\b([^>]*)>/g)].map((match) => {
+    const attrs = parseXmlAttributes(match[1] ?? "");
+    // Targets are relative to the part's folder, or absolute from the package root.
+    return { id: attrs.get("Id"), path: path.posix.resolve(`/${dir}`, attrs.get("Target") ?? "").slice(1) };
+  });
 }
 
 async function extractOpenDocumentText(absPath: string): Promise<string> {
