@@ -105,8 +105,26 @@ function pdfCMapUrl(): string | undefined {
 }
 
 async function extractWordText(absPath: string): Promise<string> {
-  const result = await mammoth.extractRawText({ path: absPath });
-  return result.value;
+  let text = "";
+  await mammoth.convertToHtml(
+    { path: absPath },
+    {
+      // extractRawText drops line breaks, so read the parsed document here and leave no HTML to convert.
+      transformDocument: (document) => {
+        text = extractWordElementText(document);
+        return { ...document, children: [] };
+      },
+    },
+  );
+  return text;
+}
+
+function extractWordElementText(element: any): string {
+  if (element.type === "text") return element.value;
+  if (element.type === "tab") return "\t";
+  if (element.type === "break") return "\n";
+  const text = (element.children ?? []).map(extractWordElementText).join("");
+  return element.type === "paragraph" ? `${text}\n\n` : text;
 }
 
 async function extractSpreadsheetText(absPath: string): Promise<string> {

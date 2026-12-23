@@ -485,7 +485,7 @@
   - Regression test: test/mcp-shutdown.test.mjs "MCP server exits after the client disconnects while a search is waiting for embeddings" | BH-20261223a-H16-05.patch
   - RED: cc9c85ce49f83266d0da67cc2d477cfaff360313, node --test --test-name-pattern "MCP server exits after the client disconnects while a search is waiting for embeddings" test/mcp-shutdown.test.mjs, exits 1 and 1, both runs: 'still running' !== 'exited'
 
-- [ ] BH-20261223a-H03-10
+- [x] BH-20261223a-H03-10
   - Description: mammoth.extractRawText emits nothing for w:br, so lines separated with Shift+Enter (addresses, code listings) and page breaks fuse: 'npm installnpm start'.
   - Location: src/files/documentText.ts:93-96 extractWordText
   - Contract: README.md:490 says supported document formats (this one listed) 'are extracted to plain text before chunking'; a w:br is a visible line or page break. extractXmlText in the same file maps w:br to a newline.
