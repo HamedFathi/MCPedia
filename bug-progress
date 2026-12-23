@@ -375,7 +375,7 @@
   - Regression test: test/anthropic-temperature.test.mjs "Anthropic answers with default settings on a model that does not support temperature" | BH-20261223a-H12-02.patch
   - RED: cc9c85ce49f83266d0da67cc2d477cfaff360313, node --test test/anthropic-temperature.test.mjs, exits 1 and 1, same strictEqual mismatch with the 400 message
 
-- [ ] BH-20261223a-H12-03
+- [x] BH-20261223a-H12-03
   - Description: (Low) When a provider returns no text, the reason it supplied (token limit used up by reasoning, refusal, safety block, or a failed response with an error message) is discarded. The user sees only "<Provider> returned an empty text response." with no hint, for example no pointer to llm.maxTokens.
   - Location: src/providers/llm.ts:207-211 requireText, and its four callers, which pass only the text
   - Contract: src/core/errors.ts doc comment "Every user-facing failure is a McpediaError with an actionable hint". Other hint-less errors may exist, so the verifier should judge the contract.

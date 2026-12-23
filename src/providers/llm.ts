@@ -61,7 +61,7 @@ class OllamaChat implements ChatProvider {
           }),
         this.cfg.maxRetries,
       );
-      return requireText("Ollama", response.message.content);
+      return requireText("Ollama", response.message.content, response.done_reason);
     } catch (error) {
       if (error instanceof McpediaError) throw error;
       throw sdkFailure(
@@ -95,7 +95,14 @@ class OpenAIChat implements ChatProvider {
         max_output_tokens: this.cfg.maxTokens,
         ...(this.cfg.temperature === undefined ? {} : { temperature: this.cfg.temperature }),
       });
-      return requireText("OpenAI", response.output_text);
+      const refusal = response.output
+        .flatMap((item) => (item.type === "message" ? item.content : []))
+        .find((part) => part.type === "refusal")?.refusal;
+      return requireText(
+        "OpenAI",
+        response.output_text,
+        response.incomplete_details?.reason ?? response.error?.message ?? refusal ?? response.status,
+      );
     } catch (error) {
       if (error instanceof McpediaError) throw error;
       throw sdkFailure("OpenAI", "response generation", error, "Check OPENAI_API_KEY and llm.model.");
@@ -131,7 +138,7 @@ class AnthropicChat implements ChatProvider {
         .filter((block) => block.type === "text")
         .map((block) => block.text)
         .join("\n");
-      return requireText("Anthropic", text);
+      return requireText("Anthropic", text, response.stop_reason);
     } catch (error) {
       if (error instanceof McpediaError) throw error;
       throw sdkFailure(
@@ -172,7 +179,11 @@ class GeminiChat implements ChatProvider {
           }),
         this.cfg.maxRetries,
       );
-      return requireText("Gemini", response.text);
+      return requireText(
+        "Gemini",
+        response.text,
+        response.promptFeedback?.blockReason ?? response.candidates?.[0]?.finishReason,
+      );
     } catch (error) {
       if (error instanceof McpediaError) throw error;
       throw sdkFailure(
@@ -212,8 +223,23 @@ function conversationText(messages: ChatMessage[]): string {
     .join("\n\n");
 }
 
-function requireText(provider: string, text: string | undefined | null): string {
+/** Stop reasons that mean the answer hit llm.maxTokens: Ollama, OpenAI, Anthropic, Gemini. */
+const TOKEN_LIMIT_REASONS = ["length", "max_output_tokens", "max_tokens", "MAX_TOKENS"];
+
+function requireText(
+  provider: string,
+  text: string | undefined | null,
+  stopReason: string | undefined | null,
+): string {
   const value = text?.trim();
-  if (!value) throw new McpediaError(`${provider} returned an empty text response.`);
-  return value;
+  if (value) return value;
+  throw new McpediaError(
+    `${provider} returned an empty text response${stopReason ? ` (reason: ${stopReason})` : ""}.`,
+    {
+      hint:
+        stopReason && TOKEN_LIMIT_REASONS.includes(stopReason)
+          ? "The token limit was used up before any answer text. Increase llm.maxTokens in .rag/config.yaml."
+          : "Rephrase the question or try another llm.model.",
+    },
+  );
 }
