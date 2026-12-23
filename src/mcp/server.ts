@@ -207,6 +207,8 @@ export async function startMcpServer(paths: RagPaths, cfg: Config): Promise<void
     );
   }
 
+  // A pending search must not outlive the client; the empty write lets a response already being written finish.
+  server.server.onclose = () => process.stdout.write("", () => process.exit(0));
   const transport = new StdioServerTransport();
   await server.connect(transport);
   logger.info(

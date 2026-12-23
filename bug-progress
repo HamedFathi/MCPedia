@@ -475,7 +475,7 @@
   - Regression test: test/mcp-identity.test.mjs "response header claims no tool prefix when namespacing is disabled" | BH-20261223a-H16-04.patch
   - RED: cc9c85ce49f83266d0da67cc2d477cfaff360313, node --test --test-name-pattern "response header claims no tool prefix when namespacing is disabled" test/mcp-identity.test.mjs, exits 1 and 1, both runs: input was expected to not match /MCP tool prefix: payments_knowledge/
 
-- [ ] BH-20261223a-H16-05
+- [x] BH-20261223a-H16-05
   - Description: When the client disconnects (stdin EOF) during a search, the server process stays alive until the pending embedding call settles (default embedding.timeoutMs 180 s per attempt); an idle server exits in under 0.1 s.
   - Location: src/mcp/server.ts startMcpServer (no exit on transport/server close; the handler ignores the SDK abort signal)
   - Contract: src/cli/mcp.ts:9 'runs until the client disconnects'; the installed SDK StdioServerTransport doc says servers should exit promptly when standard input is closed
