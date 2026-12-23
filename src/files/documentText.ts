@@ -346,6 +346,11 @@ function normalizeZipPath(baseDir: string, target: string): string {
 
 function extractXmlText(xml: string): string {
   const withBreaks = xml
+    // Formatting runs and zero-width markers can sit inside a word; other tags still separate values.
+    .replace(/<((?:a:)?rPr)(?=[\s/>])(?:[^>]*\/>|[\s\S]*?<\/\1>)/g, "")
+    .replace(/<\/?(?:a:(?:r|t|fld)|r|t)(?=[\s/>])[^>]*>/g, "")
+    .replace(/<\/?text:(?:span|a|(?:bookmark|reference-mark|change)(?:-start|-end)?|soft-page-break)(?=[\s/>])[^>]*>/g, "")
+    .replace(/<office:annotation-end\b[^>]*>/g, "")
     .replace(/<\/?(?:w:p|a:p|text:p|text:h|table:table-row)\b[^>]*>/gi, "\n")
     .replace(/<\/?(?:w:tr|w:br|a:br|text:line-break)\b[^>]*>/gi, "\n")
     .replace(/<\/?(?:w:tab|a:tab|text:tab)\b[^>]*>/gi, "\t")

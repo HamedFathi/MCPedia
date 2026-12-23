@@ -405,7 +405,7 @@
   - Regression test: test/rtf-formatting-groups.test.mjs "RTF words split by formatting groups or source line wraps remain whole" | BH-20261223a-H03-06.patch
   - RED: cc9c85ce49f83266d0da67cc2d477cfaff360313, node --test --test-name-pattern "RTF words split by formatting groups or source line wraps remain whole" test/rtf-formatting-groups.test.mjs, exits 1 and 1, same output: AssertionError [ERR_ASSERTION]: Expected values to be strictly equal: | + actual - expected | + 'The Mc Pedia serv\ner' | - 'The McPedia server' | ^ | at TestContext.<anonymous> (file:///C:/Users/hamed/AppData/Local/Temp/claude/s/171132671896/scratchpad/bh/w03/test/rtf-formatting-groups.test.mjs:23:10)
 
-- [ ] BH-20261223a-H03-07
+- [x] BH-20261223a-H03-07
   - Description: Every inline tag is replaced by a space, so a word partly formatted (or split by LibreOffice rsid spans) is broken in two and punctuation is detached. The same shared helper serves PPTX runs and XLSX rich strings.
   - Location: src/files/documentText.ts:304 extractXmlText via extractOpenDocumentText
   - Contract: README.md:490 says supported document formats (this one listed) 'are extracted to plain text before chunking'; ODF 1.2 text:span carries style only and adds no whitespace.
