@@ -24,7 +24,7 @@ export class Chunker {
     this.textSplitter = new RecursiveTextSplitter(this.tokenizer, {
       chunkSize: cfg.chunkSize,
       chunkOverlap: cfg.chunkOverlap,
-      separators: cfg.separators,
+      separators: cfg.separators.map(toLf),
     });
   }
 
@@ -38,6 +38,7 @@ export class Chunker {
       logger.warn(`Could not ${action} ${file.relPath}: ${toError(e).message}`);
       return null;
     }
+    source = toLf(source); // separators are written with "\n"; line numbers do not change
     if (source.trim().length === 0) return null;
 
     const kind = isDocument
@@ -80,4 +81,8 @@ export class Chunker {
   dispose(): void {
     this.tokenizer.free();
   }
+}
+
+function toLf(text: string): string {
+  return text.replaceAll("\r\n", "\n");
 }

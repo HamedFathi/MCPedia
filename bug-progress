@@ -135,7 +135,7 @@
   - Regression test: test/special-token-text.test.mjs "chunks a document that mentions a tokenizer control marker as ordinary text" | BH-20261223a-H05-01.patch
   - RED: cc9c85ce49f83266d0da67cc2d477cfaff360313, node --test test/special-token-text.test.mjs, exit codes 1 and 1, both "Error: The text contains a special token that is not allowed: <|endoftext|>"
 
-- [ ] BH-20261223a-H05-02
+- [x] BH-20261223a-H05-02
   - Description: The built-in paragraph separator "\n\n" (and the "\n\n---\n" style rules) never matches text with Windows CRLF line endings, so paragraph splitting is skipped and the splitter falls through to single lines. Chunks then cut paragraphs in half and glue the head of one paragraph to the previous one, while the same text with LF is split correctly.
   - Location: src/chunking/recursiveTextSplitter.ts:11 DEFAULT_SEPARATORS, used by RecursiveTextSplitter.recurse
   - Contract: README "Recursive token-aware text strategy" step 5: continue with finer separators such as headings, paragraphs, lines, punctuation, words. Paragraphs come before lines. Chunker.chunkFile passes file text without newline normalization, and Windows is a supported platform.
