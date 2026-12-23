@@ -74,7 +74,7 @@ function isTransientSdkError(error: unknown): boolean {
     return status >= 500;
   }
   const code = String(record.code ?? "").toUpperCase();
-  return [
+  const transient = [
     "ECONNRESET",
     "ECONNREFUSED",
     "ETIMEDOUT",
@@ -84,6 +84,8 @@ function isTransientSdkError(error: unknown): boolean {
     "UND_ERR_HEADERS_TIMEOUT",
     "UND_ERR_SOCKET",
   ].includes(code);
+  // fetch rejects with "fetch failed" and keeps the network code on a nested cause.
+  return transient || (record.cause !== undefined && isTransientSdkError(record.cause));
 }
 
 function numberValue(value: unknown): number | undefined {

@@ -95,7 +95,7 @@
   - Regression test: test/code-chunk-token-limit.test.mjs "packed sibling nodes stay within chunkSize including the text between them" | BH-20261223a-H07-02.patch
   - RED: cc9c85ce49f83266d0da67cc2d477cfaff360313, node --test test/code-chunk-token-limit.test.mjs, exit 1 and exit 1, both: AssertionError: largest chunk has 6557 tokens, chunkSize is 2024
 
-- [ ] BH-20261223a-H13-02
+- [x] BH-20261223a-H13-02
   - Description: (Medium) Dropped or refused connections are never retried for Ollama and Gemini, so one network blip aborts index, search or ask despite maxRetries.
   - Location: src/providers/sdk.ts:72-82 isTransientSdkError. Fetch rejects with TypeError "fetch failed" and the network code is on error.cause.code; only the top-level error.code is read, so the listed codes never match.
   - Contract: generated config comment in src/config/defaults.ts "maxRetries: 3 # Retry transient failures"; withRetries doc comment "Retry transient network/rate-limit/server failures"; the function's own list includes ECONNRESET, ECONNREFUSED and UND_ERR_SOCKET.
