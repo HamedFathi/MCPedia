@@ -185,7 +185,7 @@
   - Regression test: test/mcp-search-failure.test.mjs "MCP search keeps stdout pure JSON-RPC when the Ollama endpoint returns a non-JSON error" | BH-20261223a-H11-02.patch
   - RED: cc9c85ce49f83266d0da67cc2d477cfaff360313, node --test test/mcp-search-failure.test.mjs, exits 1 and 1, both deepStrictEqual actual ['Getting text from response'] expected []
 
-- [ ] BH-20261223a-H04-01
+- [x] BH-20261223a-H04-01
   - Description: A styled empty cell written as a self-closing <c .../> swallows the next cell. The regex treats '/>' as an open tag and runs to the next </c>, so the following cell is read with the empty cell's attributes; a shared string is replaced by its numeric index. Text beside any formatted blank cell is lost from the index.
   - Location: src/files/documentText.ts:252 extractWorksheetRows (<c\b([^>]*)>([\s\S]*?)</c>)
   - Contract: README: supported document formats are extracted to plain text; ECMA-376 CT_Cell children are optional, so <c r s/> is a complete empty cell (Excel and ClosedXML write this form)

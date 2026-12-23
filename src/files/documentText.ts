@@ -299,7 +299,7 @@ function extractWorksheetRows(xml: string, sharedStrings: string[]): string[] {
   const rows: string[] = [];
   for (const rowMatch of xml.matchAll(/<(?:[\w.-]+:)?row\b[^>]*>([\s\S]*?)<\/(?:[\w.-]+:)?row>/gi)) {
     const cells: string[] = [];
-    for (const cellMatch of (rowMatch[1] ?? "").matchAll(/<(?:[\w.-]+:)?c\b([^>]*)>([\s\S]*?)<\/(?:[\w.-]+:)?c>/gi)) {
+    for (const cellMatch of (rowMatch[1] ?? "").matchAll(/<(?:[\w.-]+:)?c\b([^>]*?)(?:\/>|>([\s\S]*?)<\/(?:[\w.-]+:)?c>)/gi)) {
       const attrs = parseXmlAttributes(cellMatch[1] ?? "");
       const body = cellMatch[2] ?? "";
       const value = extractCellValue(attrs.get("t"), body, sharedStrings);
