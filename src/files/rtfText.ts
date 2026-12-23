@@ -13,6 +13,25 @@ const SKIPPED_DESTINATIONS = new Set([
   "shprslt",
 ]);
 
+/** \ansicpg values, other than Windows 1250-1258, that TextDecoder supports under another name. */
+const CODE_PAGES = new Map([
+  [866, "ibm866"],
+  [874, "windows-874"],
+  [932, "shift_jis"],
+  [936, "gbk"],
+  [949, "euc-kr"],
+  [950, "big5"],
+  [10000, "macintosh"],
+  [65001, "utf-8"],
+]);
+
+function codePageDecoder(codePage: number): TextDecoder {
+  // shortcut: unlisted code pages (such as 437 and 850) decode as Windows-1252, add a table if they turn up.
+  return new TextDecoder(
+    codePage >= 1250 && codePage <= 1258 ? `windows-${codePage}` : (CODE_PAGES.get(codePage) ?? "windows-1252"),
+  );
+}
+
 /** Extract the body text of an RTF document. Malformed input yields best-effort text and never throws. */
 export function extractRtfText(rtf: Buffer): string {
   const source = rtf.toString("latin1");
@@ -22,10 +41,18 @@ export function extractRtfText(rtf: Buffer): string {
   let out = "";
   // Characters still to drop: the ANSI fallback that follows a \uN escape.
   let fallback = 0;
+  let decoder = codePageDecoder(1252);
+  // Adjacent bytes are decoded together because double-byte characters span two of them.
+  let bytes = "";
+  const flush = (): void => {
+    if (bytes) out += decoder.decode(Buffer.from(bytes, "latin1"));
+    bytes = "";
+  };
 
   for (let match = token.exec(source); match; match = token.exec(source)) {
     const [, starred, word, param, hex, , brace, run] = match;
 
+    if (word || brace) flush();
     if (brace === "{") {
       stack.push(group);
       group = { ...group };
@@ -45,7 +72,7 @@ export function extractRtfText(rtf: Buffer): string {
       out += code > 0xffff && code <= 0x10ffff ? String.fromCodePoint(code) : String.fromCharCode(code);
       fallback = group.uc;
     } else if (run) {
-      out += run.slice(fallback);
+      bytes += run.slice(fallback);
       fallback = Math.max(0, fallback - run.length);
     } else if (fallback > 0) {
       fallback--;
@@ -54,11 +81,13 @@ export function extractRtfText(rtf: Buffer): string {
       if (SKIPPED_DESTINATIONS.has(word) || (starred && word !== "shpinst")) group.skipped = true;
       else if (word === "par" || word === "pard" || word === "line") out += "\n";
       else if (word === "uc") group.uc = Math.max(0, Number(param ?? 1));
+      else if (word === "ansicpg") decoder = codePageDecoder(Number(param));
       else if (word === "tab") out += "\t";
     } else if (hex) {
-      out += String.fromCharCode(Number.parseInt(hex, 16));
+      bytes += String.fromCharCode(Number.parseInt(hex, 16));
     }
   }
 
+  flush();
   return out;
 }

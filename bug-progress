@@ -335,7 +335,7 @@
   - Regression test: test/rtf-unicode-escapes.test.mjs "RTF Unicode escapes extract as their characters without the ANSI fallback" | BH-20261223a-H03-02.patch
   - RED: cc9c85ce49f83266d0da67cc2d477cfaff360313, node --test --test-name-pattern "RTF Unicode escapes extract as their characters without the ANSI fallback" test/rtf-unicode-escapes.test.mjs, exits 1 and 1, same output: AssertionError [ERR_ASSERTION]: Expected values to be strictly equal: | + actual - expected | + 'don?t ??????' | - 'don’t Привет' | ^ | at TestContext.<anonymous> (file:///C:/Users/hamed/AppData/Local/Temp/claude/s/171132671896/scratchpad/bh/w03/test/rtf-unicode-escapes.test.mjs:22:10)
 
-- [ ] BH-20261223a-H03-03
+- [x] BH-20261223a-H03-03
   - Description: \'hh bytes are treated as Unicode code points, so Windows-1252 quotes, dashes and euro signs become invisible C1 controls and text in other code pages (e.g. ansicpg1251) becomes mojibake.
   - Location: src/files/documentText.ts:318-327 extractRtfText (line 320)
   - Contract: README.md:490 says supported document formats (this one listed) 'are extracted to plain text before chunking'; RTF 1.9.1 defines \'hh as a byte in the document code page given by \ansicpg.
