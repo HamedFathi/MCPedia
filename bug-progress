@@ -325,7 +325,7 @@
   - Regression test: test/rtf-metadata-destinations.test.mjs "RTF font, color, generator and picture data stay out of the extracted body text" | BH-20261223a-H03-01.patch
   - RED: cc9c85ce49f83266d0da67cc2d477cfaff360313, node --test --test-name-pattern "RTF font, color, generator and picture data stay out of the extracted body text" test/rtf-metadata-destinations.test.mjs, exits 1 and 1, same output: AssertionError [ERR_ASSERTION]: Expected values to be strictly equal: | + actual - expected | + 'Calibri; ;; Riched20;\nBody 89504e470d0a1a0a' | - 'Body' | at TestContext.<anonymous> (file:///C:/Users/hamed/AppData/Local/Temp/claude/s/171132671896/scratchpad/bh/w03/test/rtf-metadata-destinations.test.mjs:22:10) | at async Test.run (node:internal/test_runner/test:1409:7)
 
-- [ ] BH-20261223a-H03-02
+- [x] BH-20261223a-H03-02
   - Description: \uN escapes are deleted as unknown control words and only the '?' fallback survives, so all non-Latin RTF text (Cyrillic, CJK, Arabic, smart quotes) is irrecoverably lost from the index.
   - Location: src/files/documentText.ts:318-327 extractRtfText
   - Contract: README.md:490 says supported document formats (this one listed) 'are extracted to plain text before chunking'; RTF 1.9.1 \uN is a Unicode character followed by \uc fallback characters to skip.
