@@ -1,4 +1,4 @@
-import { readFileSync, statSync } from "node:fs";
+import { type Dirent, readdir, readFileSync, statSync } from "node:fs";
 import path from "node:path";
 import { globby, isGitIgnored } from "globby";
 import type { FilesConfig } from "../config/schema.js";
@@ -13,6 +13,8 @@ export interface DiscoveredFile {
   ext: string;
   sizeBytes: number;
 }
+
+type ReaddirCallback = (error: NodeJS.ErrnoException | null, entries: Dirent[]) => void;
 
 const ALWAYS_IGNORE = [`**/${RAG_DIR}/**`, "**/.git/**"];
 
@@ -43,6 +45,13 @@ export async function discoverFiles(root: string, files: FilesConfig): Promise<D
     onlyFiles: true,
     followSymbolicLinks: files.followSymlinks,
     absolute: false,
+    // Never open a directory .gitignore ignores: it may be unreadable, and nothing below it can be re-included.
+    fs: {
+      readdir: ((dir: string, options: { withFileTypes: true }, done: ReaddirCallback) => {
+        if (isIgnoredByGit?.(`${dir}/`)) done(null, []);
+        else readdir(dir, options, done);
+      }) as typeof readdir,
+    },
   });
 
   const allow = new Set(files.extensions.map((e) => e.toLowerCase()));

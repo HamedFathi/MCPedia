@@ -285,7 +285,7 @@
   - Regression test: test/language-detection.test.mjs "files recognized by name keep their grammar when they are inside a subfolder" | BH-20261223a-H08-03.patch
   - RED: cc9c85ce49f83266d0da67cc2d477cfaff360313, node --test test/language-detection.test.mjs, exit 1 and 1, same deep-equal mismatch
 
-- [ ] BH-20261223a-H01-01
+- [x] BH-20261223a-H01-01
   - Description: One unreadable directory that .gitignore ignores (for example a root-owned database volume) aborts the whole discovery, so indexing and tree fail.
   - Location: src/files/walker.ts:31 discoverFiles, globby call with gitignore false walks ignored directories and aborts on EPERM/EACCES
   - Contract: README.md:241 and :507, .gitignore rules are applied during discovery; git lists the same project without error

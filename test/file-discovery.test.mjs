@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { execFileSync } from "node:child_process";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
@@ -104,6 +105,34 @@ test("default excludes skip credential files whose names use uppercase letters",
 
     assert.deepEqual(files.map((file) => file.relPath), ["src/app.ts"]);
   } finally {
+    fs.rmSync(root, { recursive: true, force: true });
+  }
+});
+
+function denyDirectoryListing(directory) {
+  if (process.platform === "win32") {
+    execFileSync("icacls", [directory, "/deny", "*S-1-1-0:(RD)"], { stdio: "ignore" });
+    return () => execFileSync("icacls", [directory, "/remove:d", "*S-1-1-0"], { stdio: "ignore" });
+  }
+  fs.chmodSync(directory, 0o000);
+  return () => fs.chmodSync(directory, 0o755);
+}
+
+test("discovery skips an unreadable directory that .gitignore ignores", {
+  skip: process.getuid?.() === 0 ? "root bypasses directory permissions" : false,
+}, async () => {
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), "mcpedia-discovery-"));
+  let restore = () => {};
+  try {
+    write(root, "src/app.ts", "export const answer = 42;\n");
+    write(root, "pgdata/base.txt", "database\n");
+    write(root, ".gitignore", "pgdata/\n");
+    restore = denyDirectoryListing(path.join(root, "pgdata"));
+
+    const files = await discoverFiles(root, filesSchema.parse({}));
+    assert.deepEqual(files.map((file) => file.relPath), ["src/app.ts"]);
+  } finally {
+    restore();
     fs.rmSync(root, { recursive: true, force: true });
   }
 });
