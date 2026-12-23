@@ -50,7 +50,7 @@ export function extractRtfText(rtf: Buffer): string {
   };
 
   for (let match = token.exec(source); match; match = token.exec(source)) {
-    const [, starred, word, param, hex, , brace, run] = match;
+    const [, starred, word, param, hex, symbol, brace, run] = match;
 
     if (word || brace) flush();
     if (brace === "{") {
@@ -85,6 +85,12 @@ export function extractRtfText(rtf: Buffer): string {
       else if (word === "tab") out += "\t";
     } else if (hex) {
       bytes += String.fromCharCode(Number.parseInt(hex, 16));
+    } else if (symbol === "\\" || symbol === "{" || symbol === "}") {
+      bytes += symbol;
+    } else if (symbol === "~") {
+      bytes += " ";
+    } else if (symbol === "_") {
+      bytes += "-";
     }
   }
 

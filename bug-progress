@@ -345,7 +345,7 @@
   - Regression test: test/rtf-code-page.test.mjs "RTF hexadecimal characters decode through the declared Windows code page" | BH-20261223a-H03-03.patch
   - RED: cc9c85ce49f83266d0da67cc2d477cfaff360313, node --test --test-name-pattern "RTF hexadecimal characters decode through the declared Windows code page" test/rtf-code-page.test.mjs, exits 1 and 1, same output: AssertionError [ERR_ASSERTION]: Expected values to be strictly equal: | + actual - expected | + 'don\x92t pay \x805' | - 'don’t pay €5' | ^ | at TestContext.<anonymous> (file:///C:/Users/hamed/AppData/Local/Temp/claude/s/171132671896/scratchpad/bh/w03/test/rtf-code-page.test.mjs:22:10)
 
-- [ ] BH-20261223a-H03-04
+- [x] BH-20261223a-H03-04
   - Description: Escaped literals are not tokenized: \{ and \} vanish, and in \\word the second backslash is read as a control word, deleting the whole following word. Windows paths and code in RTF lose their content.
   - Location: src/files/documentText.ts:318-327 extractRtfText
   - Contract: README.md:490 says supported document formats (this one listed) 'are extracted to plain text before chunking'; RTF 1.9.1 defines \\, \{ and \} as literal characters.
