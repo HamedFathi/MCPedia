@@ -36,6 +36,11 @@ try {
   });
   fs.writeFileSync(paths.configPath, stringify(config), "utf8");
   store = await LanceStore.create(paths, config);
+  await store.addRows([{
+    id: "readme", text: "DomainMind fixture", vector: [1, 0, 0], path: "README.md",
+    language: "markdown", strategy: "text", symbol: "", startLine: 1, endLine: 1,
+  }]);
+  await store.finalizeIndexes(1);
   store.close();
   store = undefined;
 

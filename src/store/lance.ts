@@ -105,11 +105,10 @@ export class LanceStore {
         cause: toError(e),
       });
     }
-    if (!names.includes(cfg.store.tableName)) {
-      throw new McpediaError("The index is empty or missing.", {
-        hint: "Run `mcpedia index` before searching.",
-      });
-    }
+    const notIndexed = new McpediaError("The index is empty or missing.", {
+      hint: "Run `mcpedia index` before searching.",
+    });
+    if (!names.includes(cfg.store.tableName)) throw notIndexed;
     const table = await db.openTable(cfg.store.tableName);
     const tags = await table.tags();
     let previous = (await tags.list())[PREVIOUS_TAG];
@@ -119,6 +118,10 @@ export class LanceStore {
       previous = (await tags.list())[PREVIOUS_TAG];
     }
     if (previous) await table.checkout(previous.version);
+    if ((await table.countRows()) === 0) {
+      table.close();
+      throw notIndexed;
+    }
     return new LanceStore(db, table, cfg);
   }
 

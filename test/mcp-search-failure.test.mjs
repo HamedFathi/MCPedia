@@ -36,7 +36,13 @@ test("MCP search keeps stdout pure JSON-RPC when the Ollama endpoint returns a n
       mcp: { namespaceTools: false },
     });
     fs.writeFileSync(paths.configPath, stringify(config), "utf8");
-    (await LanceStore.create(paths, config)).close();
+    const store = await LanceStore.create(paths, config);
+    await store.addRows([{
+      id: "readme", text: "fixture", vector: [1, 0, 0], path: "README.md",
+      language: "markdown", strategy: "text", symbol: "", startLine: 1, endLine: 1,
+    }]);
+    await store.finalizeIndexes(1);
+    store.close();
 
     child = spawn(process.execPath, [path.resolve("dist/index.js"), "mcp", root], {
       stdio: ["pipe", "pipe", "ignore"],

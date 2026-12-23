@@ -145,7 +145,7 @@
   - Regression test: test/crlf-text-splitting.test.mjs "keeps paragraphs whole when a text file uses Windows line endings" | BH-20261223a-H05-02.patch
   - RED: cc9c85ce49f83266d0da67cc2d477cfaff360313, node --test test/crlf-text-splitting.test.mjs, exit 1 and 1, "CRLF paragraphs must be split at the same boundaries as LF paragraphs"
 
-- [ ] BH-20261223a-H14-01
+- [x] BH-20261223a-H14-01
   - Description: LanceStore.open checks only that the table name exists, not that it holds rows. LanceStore.create makes the table before embedding starts, so an index run that fails on its first embedding call (for example the Ollama model is not pulled) leaves a zero-row table that opens as a valid index. `mcpedia mcp` then starts normally and its search tool answers "No matches." instead of telling the user to index. Severity: Medium.
   - Location: src/store/lance.ts:78 LanceStore.open (startup caller: src/mcp/server.ts:93)
   - Contract: The error text in open is "The index is empty or missing." with the hint "Run `mcpedia index` before searching."; its doc comment says "errors clearly if not indexed"; src/mcp/server.ts:92 says "Fail fast (to stderr) if this directory hasn't been indexed."
