@@ -13,6 +13,12 @@ const optionalUrl = z.preprocess(
   z.string().url().optional(),
 );
 
+/** Treat YAML null/empty strings as an omitted temperature. */
+const optionalTemperature = z.preprocess(
+  (value) => (value === null || value === "" ? undefined : value),
+  z.number().min(0).max(2).optional(),
+);
+
 const commonSdkSchema = z.object({
   apiKey: optionalString,
   /** Optional official-SDK base URL override. */
@@ -33,7 +39,8 @@ export const embeddingSchema = commonSdkSchema.extend({
 export const llmSchema = commonSdkSchema.extend({
   provider: z.enum(["ollama", "openai", "anthropic", "gemini"]).default("ollama"),
   model: z.string().min(1).default("gemma4:12b"),
-  temperature: z.number().min(0).max(2).optional().default(0.2),
+  /** Unset: 0.2 for Ollama and Gemini, the model's own default for OpenAI. Never sent to Anthropic. */
+  temperature: optionalTemperature,
   maxTokens: z.number().int().positive().default(8192),
 });
 

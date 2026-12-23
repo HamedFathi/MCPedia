@@ -738,7 +738,7 @@
 | BH-20261223a-H20-03 | Low | removed npm command | H20-01 | README.md, test/readme-guide.test.mjs | docs | `node --test test/readme-guide.test.mjs` |
 | BH-20261223a-H12-04 | Medium | schema default sent as if configured | H12-03 | src/config/schema.ts, src/providers/llm.ts, test/openai-temperature.test.mjs | providers | `node --test test/openai-temperature.test.mjs` |
 
-- [ ] BH-20261223a-H12-04
+- [x] BH-20261223a-H12-04
   - Description: (Medium) A user who configures no llm.temperature still sends temperature 0.2 on every OpenAI request and cannot omit it: a missing value becomes 0.2 and null is rejected. OpenAI documents that models and reasoning efforts that require the default of 1 can reject a custom temperature, so ask can fail with them. That a particular model rejects 0.2 is inferred, not observed; the live API was not called.
   - Location: src/config/schema.ts:36 llmSchema.temperature default(0.2); sent by src/providers/llm.ts:88 OpenAIChat.complete
   - Contract: https://developers.openai.com/api/reference/resources/responses/methods/create "omit `temperature` if your model and reasoning effort require the default of `1`". The model pages for gpt-6.1-terra and gpt-6-luna give "medium (default)" reasoning effort but do not state that they reject 0.2.

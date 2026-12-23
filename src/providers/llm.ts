@@ -35,6 +35,9 @@ export function createChatProvider(cfg: LlmConfig): ChatProvider {
   }
 }
 
+/** Used for Ollama and Gemini when llm.temperature is unset. */
+const DEFAULT_TEMPERATURE = 0.2;
+
 class OllamaChat implements ChatProvider {
   private readonly client: Ollama;
 
@@ -55,7 +58,7 @@ class OllamaChat implements ChatProvider {
             messages,
             stream: false,
             options: {
-              ...(this.cfg.temperature === undefined ? {} : { temperature: this.cfg.temperature }),
+              temperature: this.cfg.temperature ?? DEFAULT_TEMPERATURE,
               num_predict: this.cfg.maxTokens,
             },
           }),
@@ -174,7 +177,7 @@ class GeminiChat implements ChatProvider {
             config: {
               systemInstruction: systemInstructions(messages),
               maxOutputTokens: this.cfg.maxTokens,
-              ...(this.cfg.temperature === undefined ? {} : { temperature: this.cfg.temperature }),
+              temperature: this.cfg.temperature ?? DEFAULT_TEMPERATURE,
             },
           }),
         this.cfg.maxRetries,
