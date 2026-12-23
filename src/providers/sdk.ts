@@ -32,6 +32,27 @@ export function sdkFailure(
   });
 }
 
+/**
+ * fetch for the ollama package, which has no timeout option. The limit covers one attempt,
+ * including the response body. Timeouts are not retried, as for Gemini: a local model that
+ * was too slow once would only multiply the wait.
+ */
+export function fetchWithTimeout(timeoutMs: number): typeof fetch {
+  return async (input, init) => {
+    // Node fires timers above 2^31-1 ms immediately.
+    const signal = AbortSignal.timeout(Math.min(timeoutMs, 2 ** 31 - 1));
+    try {
+      const response = await fetch(input, { ...init, signal });
+      return new Response(await response.text(), response);
+    } catch (error) {
+      if (!signal.aborted) throw error;
+      throw new Error(`no complete response within timeoutMs (${timeoutMs} ms); timeouts are not retried`, {
+        cause: error,
+      });
+    }
+  };
+}
+
 /** Hide URL credentials and rejected header values (API keys) in an error and its causes. */
 function redactSecrets(error: Error): void {
   for (let current: unknown = error; current instanceof Error; current = current.cause) {
@@ -96,7 +117,6 @@ function isTransientSdkError(error: unknown): boolean {
     "EAI_AGAIN",
     "ENOTFOUND",
     "UND_ERR_CONNECT_TIMEOUT",
-    "UND_ERR_HEADERS_TIMEOUT",
     "UND_ERR_SOCKET",
   ].includes(code);
   // fetch rejects with "fetch failed" and keeps the network code on a nested cause.

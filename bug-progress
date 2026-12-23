@@ -165,7 +165,7 @@
   - Regression test: test/keyword-search.test.mjs "hybrid search ranks the chunk containing an exact identifier first regardless of identifier length" | BH-20261223a-H14-02.patch
   - RED: cc9c85ce49f83266d0da67cc2d477cfaff360313, node --test test/keyword-search.test.mjs, exit 1 and 1, both "'nearest' !== 'long'"
 
-- [ ] BH-20261223a-H11-01
+- [x] BH-20261223a-H11-01
   - Description: The configured embedding.timeoutMs is ignored for the Ollama provider, the default. OllamaEmbeddings passes neither a timeout nor an abort signal to the SDK, so a stalled server blocks index/search/ask/MCP search past the configured limit.
   - Location: src/providers/embeddings.ts:83-94, OllamaEmbeddings constructor and embedBatch
   - Contract: src/config/defaults.ts:49 "timeoutMs: 180000 # Embedding timeout in milliseconds. Example for CPU-only systems: 300000"; README Embeddings lists timeoutMs in the Ollama config. OpenAI and Gemini adapters honor it.
