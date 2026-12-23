@@ -254,10 +254,9 @@ Changing these settings requires a rebuild:
 - language overrides;
 - store path or table name.
 
-Rebuild explicitly:
+Run it again to rebuild. The old index stays in use until the new one is complete, so do not delete it first:
 
 ```powershell
-Remove-Item .rag\store.lance -Recurse -Force -ErrorAction SilentlyContinue
 mcpedia index
 ```
 
@@ -1070,7 +1069,6 @@ Expected:
 If indexing previously fell back to text chunks, rebuild:
 
 ```powershell
-Remove-Item .rag\store.lance -Recurse -Force -ErrorAction SilentlyContinue
 mcpedia index
 ```
 
