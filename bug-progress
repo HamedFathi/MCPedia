@@ -355,7 +355,7 @@
   - Regression test: test/rtf-escaped-literals.test.mjs "RTF escaped braces and backslashes remain in the extracted text" | BH-20261223a-H03-04.patch
   - RED: cc9c85ce49f83266d0da67cc2d477cfaff360313, node --test --test-name-pattern "RTF escaped braces and backslashes remain in the extracted text" test/rtf-escaped-literals.test.mjs, exits 1 and 1, same output: AssertionError [ERR_ASSERTION]: Expected values to be strictly equal: | + actual - expected | + 'config root: C: done' | - 'config { root: C:\\temp\\reports } done' | ^ | at TestContext.<anonymous> (file:///C:/Users/hamed/AppData/Local/Temp/claude/s/171132671896/scratchpad/bh/w03/test/rtf-escaped-literals.test.mjs:22:10)
 
-- [ ] BH-20261223a-H12-01
+- [x] BH-20261223a-H12-01
   - Description: (High) llm.timeoutMs is ignored for Ollama, the default provider. If the server accepts the request but stalls, `mcpedia ask` hangs far past the configured limit.
   - Location: src/providers/llm.ts:31-55 OllamaChat constructor and complete(); cfg.timeoutMs is never read. The ollama package has no timeout option, only a custom fetch. Embeddings side is H11-01.
   - Contract: generated config comment src/config/defaults.ts "timeoutMs: 120000 # Request timeout in milliseconds. Example for a slow local model: 300000"; README "LLM answers" shows timeoutMs in the Ollama example.

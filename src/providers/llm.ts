@@ -4,7 +4,14 @@ import { Ollama } from "ollama";
 import OpenAI from "openai";
 import type { LlmConfig } from "../config/schema.js";
 import { McpediaError } from "../core/errors.js";
-import { configuredBaseUrl, ollamaHeaders, requireApiKey, sdkFailure, withRetries } from "./sdk.js";
+import {
+  configuredBaseUrl,
+  fetchWithTimeout,
+  ollamaHeaders,
+  requireApiKey,
+  sdkFailure,
+  withRetries,
+} from "./sdk.js";
 
 export interface ChatMessage {
   role: "system" | "user" | "assistant";
@@ -35,6 +42,7 @@ class OllamaChat implements ChatProvider {
     this.client = new Ollama({
       host: configuredBaseUrl(cfg) ?? "http://127.0.0.1:11434",
       headers: ollamaHeaders(cfg.apiKey),
+      fetch: fetchWithTimeout(cfg.timeoutMs),
     });
   }
 
