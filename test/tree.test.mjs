@@ -123,3 +123,19 @@ test("tree lists the contents of a linked folder when followSymlinks includes th
     fs.rmSync(root, { recursive: true, force: true });
   }
 });
+
+test("tree shows only the files discovered for indexing under a configured extension allow-list", async () => {
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), "mcpedia-tree-extensions-"));
+  try {
+    fs.writeFileSync(path.join(root, "service.cs"), "class Service {}\n");
+    fs.writeFileSync(path.join(root, "styles.css"), "body {}\n");
+    const allowList = filesSchema.parse({ respectGitignore: false, extensions: [".cs"] });
+
+    const output = await buildTree(root, allowList);
+
+    assert.match(output, /service\.cs/);
+    assert.doesNotMatch(output, /styles\.css/);
+  } finally {
+    fs.rmSync(root, { recursive: true, force: true });
+  }
+});

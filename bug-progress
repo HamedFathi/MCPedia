@@ -565,7 +565,7 @@
   - Regression test: test/tree.test.mjs "tree lists the folder contents for a folder path whose letter case differs from the name on disk" | BH-20261223a-H17-01.patch (in C:/Users/hamed/AppData/Local/Temp/claude/s/171132671896/scratchpad/bh/art/h17)
   - RED: cc9c85ce49f83266d0da67cc2d477cfaff360313, node --test --test-name-pattern "tree lists the folder contents for a folder path whose letter case differs from the name on disk" test/tree.test.mjs, exit 1 and 1, both: input did not match /service\.ts/
 
-- [ ] BH-20261223a-H17-02
+- [x] BH-20261223a-H17-02
   - Description: tree discards files.extensions, so with an allow-list it lists files that indexing never covers; an MCP client then searches for content that is not indexed. Severity Medium.
   - Location: src/tree/tree.ts:34 buildTree ({ ...files, extensions: [] })
   - Contract: README 'mcpedia tree': 'prints the live repository tree using the same discovery rules as indexing'; buildTree doc comment: 'honoring the same discovery and ignore rules as indexing'; CLI help: 'using the configured discovery and ignore rules'. runIndex passes cfg.files unchanged. The override is deliberate in code but documented nowhere

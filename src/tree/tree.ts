@@ -32,7 +32,7 @@ export async function buildTree(
   options: TreeOptions = {},
 ): Promise<string> {
   const scope = resolveScope(root, options.folderPath);
-  const discovered = await discoverFiles(scope.rootPath, { ...files, extensions: [] });
+  const discovered = await discoverFiles(scope.rootPath, files);
   const treeRoot: TreeNode = { children: new Map(), isFile: false };
   // Discovery reports files behind a followed link under the link's path, not its target's.
   const relativePath =
