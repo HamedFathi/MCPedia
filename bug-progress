@@ -65,7 +65,7 @@
   - Regression test: test/markdown-chunking.test.mjs "Markdown files use the recursive text strategy when a Markdown grammar is available" | BH-20261223a-H06-03.patch
   - RED: baseline cc9c85ce49f83266d0da67cc2d477cfaff360313, node --test test/markdown-chunking.test.mjs, exit codes 1 and 1, identical strictEqual mismatch actual 'tree-sitter' expected 'text' both times
 
-- [ ] BH-20261223a-H07-01
+- [x] BH-20261223a-H07-01
   - Description: Splitting an oversized node keeps only its named children, so all text between or around them is silently not indexed. A Python string whose content has one escape sequence (e.g. \n) loses its ENTIRE text; function/class/if keywords, async, braces and assignment operators are lost too. Such content can never be found by search or ask.
   - Location: src/chunking/codeChunker.ts:57-64 packSiblings (recursion through namedChildren, lines 95-102)
   - Contract: README 'Tree-sitter structural strategy' steps 6-7 (recurse into oversized nodes; text-split leaves that cannot be split structurally) describe splitting, not discarding; indexing must not lose source text

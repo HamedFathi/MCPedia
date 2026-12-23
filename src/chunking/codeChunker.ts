@@ -6,8 +6,8 @@ import type { Chunk } from "./types.js";
 /**
  * Structural chunking using the Parser and Node classes supplied directly by
  * @xberg-io/tree-sitter-language-pack. Sibling syntax nodes are packed up to
- * the configured token ceiling; oversized nodes recurse into named children,
- * and atomic oversized nodes use the token-aware text splitter.
+ * the configured token ceiling; oversized nodes recurse into named children
+ * and the text around them, and oversized text uses the token-aware splitter.
  */
 export function chunkCode(
   source: string,
@@ -21,9 +21,14 @@ export function chunkCode(
 
   const root = tree.rootNode();
   const sourceBytes = Buffer.from(source, "utf8");
-  const children = namedChildren(root);
+  const whole: Span = {
+    start: 0,
+    end: sourceBytes.length,
+    startRow: 0,
+    endRow: root.endPosition().row,
+  };
   return packSiblings(
-    children.length > 0 ? children : [root],
+    childSpans(whole, root, sourceBytes),
     sourceBytes,
     tokenizer,
     chunkSize,
@@ -31,65 +36,123 @@ export function chunkCode(
   );
 }
 
+/** A named node, or source text between named nodes (keywords, braces, string content). */
+interface Span {
+  start: number; // UTF-8 byte offset
+  end: number;
+  startRow: number;
+  endRow: number;
+  node?: Node;
+}
+
 function packSiblings(
-  nodes: Node[],
+  spans: Span[],
   sourceBytes: Buffer,
   tokenizer: Tokenizer,
   chunkSize: number,
   textSplitter: RecursiveTextSplitter,
 ): Chunk[] {
   const chunks: Chunk[] = [];
-  let startNode: Node | null = null;
-  let endNode: Node | null = null;
+  let first: Span | null = null;
+  let last: Span | null = null;
+  let firstNode: Node | undefined;
   let bucketTokens = 0;
 
   const flush = () => {
-    if (startNode && endNode) chunks.push(sliceChunk(sourceBytes, startNode, endNode));
-    startNode = endNode = null;
+    if (first && last) chunks.push(sliceChunk(sourceBytes, first, last, firstNode));
+    first = last = null;
+    firstNode = undefined;
     bucketTokens = 0;
   };
 
-  for (const node of nodes) {
-    const text = sliceUtf8(sourceBytes, node.startByte(), node.endByte());
+  for (let i = 0; i < spans.length; i++) {
+    const span = spans[i]!;
+    const text = sliceUtf8(sourceBytes, span.start, span.end);
     if (text.trim().length === 0) continue;
     const tokens = tokenizer.count(text);
 
     if (tokens > chunkSize) {
+      // Text around the node goes with it, so "export" or ";" is not a chunk of its own.
+      const from: Span = first && !firstNode ? first : span;
+      if (from !== span) first = last = null;
       flush();
-      const children = namedChildren(node);
-      if (children.length > 0) {
+      const next = spans[i + 1];
+      const to = next && !next.node ? next : span;
+      if (to !== span) i++;
+
+      if (span.node) {
+        const oversized = { start: from.start, end: to.end, startRow: from.startRow, endRow: to.endRow };
         chunks.push(
-          ...packSiblings(children, sourceBytes, tokenizer, chunkSize, textSplitter),
+          ...packSiblings(
+            childSpans(oversized, span.node, sourceBytes),
+            sourceBytes,
+            tokenizer,
+            chunkSize,
+            textSplitter,
+          ),
         );
       } else {
-        const symbol = symbolName(node, sourceBytes);
-        for (const part of textSplitter.split(text)) {
+        for (const part of textSplitter.split(sliceUtf8(sourceBytes, from.start, to.end))) {
           chunks.push({
             text: part,
-            startLine: node.startPosition().row + 1,
-            endLine: node.endPosition().row + 1,
-            symbol,
+            startLine: from.startRow + 1,
+            endLine: to.endRow + 1,
           });
         }
       }
       continue;
     }
 
-    if (!startNode) {
-      startNode = endNode = node;
-      bucketTokens = tokens;
-    } else if (bucketTokens + tokens <= chunkSize) {
-      endNode = node;
-      bucketTokens += tokens;
-    } else {
-      flush();
-      startNode = endNode = node;
-      bucketTokens = tokens;
-    }
+    if (first && bucketTokens + tokens > chunkSize) flush();
+    first ??= span;
+    last = span;
+    firstNode ??= span.node;
+    bucketTokens += tokens;
   }
 
   flush();
   return chunks;
+}
+
+/** Cover a range with the named children of its node and the text around them. */
+function childSpans(range: Span, node: Node, sourceBytes: Buffer): Span[] {
+  const spans: Span[] = [];
+  let at = range.start;
+  let row = range.startRow;
+
+  const addText = (end: number) => {
+    const text = sliceUtf8(sourceBytes, at, end);
+    const body = text.trim();
+    if (body.length === 0) return;
+    const lead = text.slice(0, text.indexOf(body));
+    const start = at + Buffer.byteLength(lead);
+    const startRow = row + countNewlines(lead);
+    spans.push({
+      start,
+      end: start + Buffer.byteLength(body),
+      startRow,
+      endRow: startRow + countNewlines(body),
+    });
+  };
+
+  for (const child of namedChildren(node)) {
+    addText(child.startByte());
+    spans.push({
+      start: child.startByte(),
+      end: child.endByte(),
+      startRow: child.startPosition().row,
+      endRow: child.endPosition().row,
+      node: child,
+    });
+    at = child.endByte();
+    row = child.endPosition().row;
+  }
+  addText(range.end);
+  return spans;
+}
+
+function countNewlines(text: string): number {
+  return text.split("\n").length - 1;
 }
 
 function namedChildren(node: Node): Node[] {
@@ -101,12 +164,12 @@ function namedChildren(node: Node): Node[] {
   return out;
 }
 
-function sliceChunk(sourceBytes: Buffer, start: Node, end: Node): Chunk {
+function sliceChunk(sourceBytes: Buffer, first: Span, last: Span, node?: Node): Chunk {
   return {
-    text: sliceUtf8(sourceBytes, start.startByte(), end.endByte()),
-    startLine: start.startPosition().row + 1,
-    endLine: end.endPosition().row + 1,
-    symbol: symbolName(start, sourceBytes),
+    text: sliceUtf8(sourceBytes, first.start, last.end),
+    startLine: first.startRow + 1,
+    endLine: last.endRow + 1,
+    symbol: node && symbolName(node, sourceBytes),
   };
 }
 
