@@ -237,13 +237,18 @@ async function extractLegacyOfficeText(absPath: string, ext: string): Promise<st
     try {
       return await extractLegacyOfficeWithLibreOffice(command, absPath, ext);
     } catch (error) {
-      lastError = error;
+      // A missing alternative command must not hide why the installed one failed.
+      if (!lastError || !isMissingCommand(error)) lastError = error;
     }
   }
 
-  throw new Error(
-    `Legacy Office extraction for ${ext} requires LibreOffice/soffice in PATH. ${errorMessage(lastError)}`.trim(),
-  );
+  const reason = isMissingCommand(lastError) ? "requires LibreOffice/soffice in PATH." : "failed.";
+  throw new Error(`Legacy Office extraction for ${ext} ${reason} ${errorMessage(lastError)}`.trim());
+}
+
+function isMissingCommand(error: unknown): boolean {
+  const { code, syscall } = error as NodeJS.ErrnoException;
+  return code === "ENOENT" && syscall?.startsWith("spawn") === true;
 }
 
 async function extractLegacyOfficeWithLibreOffice(command: string, absPath: string, ext: string): Promise<string> {

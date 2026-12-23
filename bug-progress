@@ -515,7 +515,7 @@
   - Regression test: test/pdf-predefined-cmaps.test.mjs "PDF text in predefined Japanese encodings is extracted" | BH-20261223a-H03-12.patch
   - RED: cc9c85ce49f83266d0da67cc2d477cfaff360313, node --test --test-name-pattern "PDF text in predefined Japanese encodings is extracted" test/pdf-predefined-cmaps.test.mjs, exits 1 and 1, same output: AssertionError [ERR_ASSERTION]: The input did not match the regular expression /\u65e5\u672c\u8a9e/. Input: | '-- 1 of 1 --' | at TestContext.<anonymous> (file:///C:/Users/hamed/AppData/Local/Temp/claude/s/171132671896/scratchpad/bh/w03/test/pdf-predefined-cmaps.test.mjs:33:10) | at async Test.run (node:internal/test_runner/test:1409:7) | at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) { | generatedMessage: true,
 
-- [ ] BH-20261223a-H03-13
+- [x] BH-20261223a-H03-13
   - Description: Both command names are tried and only the last error is kept. When soffice is installed but conversion fails (timeout, corrupt file, no output), the message is replaced by 'spawn libreoffice ENOENT' and tells the user to install LibreOffice, hiding the real cause.
   - Location: src/files/documentText.ts:157-170 extractLegacyOfficeText
   - Contract: README.md:490: legacy files 'are extracted when LibreOffice or soffice is installed and available on PATH' - either suffices, so the absent alternative is not the failure. chunker.ts:38 shows this message to the user.
