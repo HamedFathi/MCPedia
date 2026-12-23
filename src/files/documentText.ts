@@ -1,5 +1,6 @@
 import { execFile } from "node:child_process";
 import { copyFileSync, mkdtempSync, readFileSync, readdirSync, rmSync } from "node:fs";
+import { createRequire } from "node:module";
 import os from "node:os";
 import path from "node:path";
 import { promisify } from "node:util";
@@ -81,12 +82,25 @@ function normalizeExtension(extOrPath: string): string {
 }
 
 async function extractPdfText(absPath: string): Promise<string> {
-  const parser = new PDFParse({ data: readFileSync(absPath) });
+  const parser = new PDFParse({ data: readFileSync(absPath), cMapUrl: pdfCMapUrl(), cMapPacked: true });
   try {
     const result = await parser.getText({ pageJoiner: "" });
     return result.text;
   } finally {
     await parser.destroy();
+  }
+}
+
+/** Directory of the predefined CMaps pdf.js needs for many Chinese, Japanese and Korean fonts. */
+function pdfCMapUrl(): string | undefined {
+  try {
+    // pdfjs-dist is a dependency of pdf-parse, so it may be nested below it.
+    const pdfParseEntry = createRequire(import.meta.url).resolve("pdf-parse");
+    const pdfjsPackage = createRequire(pdfParseEntry).resolve("pdfjs-dist/package.json");
+    // pdf.js requires a trailing forward slash, also on Windows.
+    return `${path.join(path.dirname(pdfjsPackage), "cmaps")}/`;
+  } catch {
+    return undefined;
   }
 }
 

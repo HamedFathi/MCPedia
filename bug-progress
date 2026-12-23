@@ -505,7 +505,7 @@
   - Regression test: test/pdf-pages-without-text.test.mjs "PDF pages without text do not yield synthetic page markers" | BH-20261223a-H03-11.patch
   - RED: cc9c85ce49f83266d0da67cc2d477cfaff360313, node --test --test-name-pattern "PDF pages without text do not yield synthetic page markers" test/pdf-pages-without-text.test.mjs, exits 1 and 1, same output: AssertionError [ERR_ASSERTION]: Expected values to be strictly equal: | '-- 1 of 1 --' !== '' | at TestContext.<anonymous> (file:///C:/Users/hamed/AppData/Local/Temp/claude/s/171132671896/scratchpad/bh/w03/test/pdf-pages-without-text.test.mjs:30:10) | at async Test.run (node:internal/test_runner/test:1409:7) | at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) { | generatedMessage: true,
 
-- [ ] BH-20261223a-H03-12
+- [x] BH-20261223a-H03-12
   - Description: PDFParse is created without cMapUrl/cMapPacked, so pdfjs cannot load predefined CMaps and silently returns no text for fonts using them (common in Japanese, Chinese and Korean PDFs). Verbosity ERRORS hides the pdfjs warning, so the user sees nothing. Passing the cmaps directory shipped in pdfjs-dist with cMapPacked true returned the right text in a control run.
   - Location: src/files/documentText.ts:84 extractPdfText
   - Contract: README.md:490 says supported document formats (this one listed) 'are extracted to plain text before chunking'; predefined CMaps are standard PDF (ISO 32000 9.7.5.2).
