@@ -585,7 +585,7 @@
   - Regression test: test/tree.test.mjs "tree lists the contents of a linked folder when followSymlinks includes that folder in discovery" | BH-20261223a-H17-03.patch (in C:/Users/hamed/AppData/Local/Temp/claude/s/171132671896/scratchpad/bh/art/h17)
   - RED: cc9c85ce49f83266d0da67cc2d477cfaff360313, node --test --test-name-pattern "tree lists the contents of a linked folder when followSymlinks includes that folder in discovery" test/tree.test.mjs, exit 1 and 1, both: input did not match /guide\.md/
 
-- [ ] BH-20261223a-H17-04
+- [x] BH-20261223a-H17-04
   - Description: A blank --max-depth value (for example an unset shell variable) is coerced to 0, so the command exits 0 and prints a bare root with no entries. Severity Low.
   - Location: src/cli/tree.ts parseMaxDepth (Number('') === 0)
   - Contract: the command's own validation: '--max-depth must be a non-negative integer'

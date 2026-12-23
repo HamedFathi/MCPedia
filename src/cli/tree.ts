@@ -22,7 +22,7 @@ export async function treeCommand(
 function parseMaxDepth(value: string | undefined): number | undefined {
   if (value === undefined) return undefined;
   const parsed = Number(value);
-  if (!Number.isInteger(parsed) || parsed < 0) {
+  if (value.trim() === "" || !Number.isInteger(parsed) || parsed < 0) {
     throw new McpediaError("--max-depth must be a non-negative integer.", {
       hint: "Omit it for unlimited depth, or use values such as 0, 1, 2, or 10.",
     });

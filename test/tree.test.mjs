@@ -1,10 +1,12 @@
 import assert from "node:assert/strict";
+import { spawnSync } from "node:child_process";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import test from "node:test";
 
 import { filesSchema } from "../dist/config/schema.js";
+import { createDefaultConfigYaml } from "../dist/config/defaults.js";
 import { buildTree } from "../dist/tree/tree.js";
 
 const files = filesSchema.parse({ respectGitignore: false });
@@ -135,6 +137,27 @@ test("tree shows only the files discovered for indexing under a configured exten
 
     assert.match(output, /service\.cs/);
     assert.doesNotMatch(output, /styles\.css/);
+  } finally {
+    fs.rmSync(root, { recursive: true, force: true });
+  }
+});
+
+test("tree command rejects a blank max-depth value instead of printing a zero-depth tree", () => {
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), "mcpedia-tree-blank-depth-"));
+  try {
+    fs.mkdirSync(path.join(root, ".rag"));
+    fs.writeFileSync(path.join(root, ".rag", "config.yaml"), createDefaultConfigYaml(root));
+    fs.writeFileSync(path.join(root, "README.md"), "# Fixture\n");
+
+    const cli = path.resolve("dist/index.js");
+    const result = spawnSync(process.execPath, [cli, "tree", "--max-depth", ""], {
+      cwd: root,
+      env: { ...process.env, MCPEDIA_ROOT: root },
+      encoding: "utf8",
+    });
+
+    assert.equal(result.status, 1, `Expected rejection, received:\n${result.stdout}${result.stderr}`);
+    assert.match(result.stderr, /--max-depth must be a non-negative integer/);
   } finally {
     fs.rmSync(root, { recursive: true, force: true });
   }
