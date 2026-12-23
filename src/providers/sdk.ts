@@ -25,10 +25,25 @@ export function sdkFailure(
   hint?: string,
 ): McpediaError {
   const cause = toError(error);
+  redactSecrets(cause);
   return new McpediaError(`${provider} ${operation} failed: ${cause.message}`, {
     hint,
     cause,
   });
+}
+
+/** Hide URL credentials and rejected header values (API keys) in an error and its causes. */
+function redactSecrets(error: Error): void {
+  for (let current: unknown = error; current instanceof Error; current = current.cause) {
+    for (const key of ["message", "stack"] as const) {
+      const text = current[key];
+      const redacted = text
+        ?.replace(/(:\/\/)[^\s/?#]*@/g, "$1***@")
+        .replace(/"[\s\S]*" is an invalid header value/, '"***" is an invalid header value');
+      // defineProperty because DOMException messages have no setter.
+      if (redacted !== text) Object.defineProperty(current, key, { value: redacted });
+    }
+  }
 }
 
 export function configuredBaseUrl(cfg: { baseUrl?: string }): string | undefined {

@@ -115,7 +115,7 @@
   - Regression test: test/code-chunk-line-range.test.mjs "each part of a split oversized comment reports the lines it contains" | BH-20261223a-H07-03.patch
   - RED: cc9c85ce49f83266d0da67cc2d477cfaff360313, node --test test/code-chunk-line-range.test.mjs, exit 1 and exit 1, both: AssertionError: deepEqual mismatch, reported 1-902 for parts located at 1-203, 179-380, 356-557, 533-734
 
-- [ ] BH-20261223a-H13-03
+- [x] BH-20261223a-H13-03
   - Description: (Low) Provider errors print configured secrets. A baseUrl with user:password, accepted by the config schema, is rejected by fetch and the full URL with the password appears in the error on stderr. An API key with an interior line break is likewise echoed whole by the Headers error (Ollama, OpenAI, Gemini; observed in a probe, not in the regression test).
   - Location: src/providers/sdk.ts:21-32 sdkFailure copies cause.message unredacted into the McpediaError message.
   - Contract: invariant that error messages do not disclose credentials. The README has no explicit sentence on this, so the verifier should judge the contract.
