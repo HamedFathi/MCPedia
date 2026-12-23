@@ -289,7 +289,7 @@ async function readWorkbookSheets(zip: JSZip): Promise<Array<{ name: string; pat
     const target = relId ? rels.get(relId) : undefined;
     if (!target) continue;
 
-    sheets.push({ name: decodeXmlEntities(name), path: normalizeZipPath("xl", target) });
+    sheets.push({ name, path: normalizeZipPath("xl", target) });
   }
 
   return sheets;
@@ -320,7 +320,7 @@ function extractCellValue(type: string | undefined, body: string, sharedStrings:
   if (type === "inlineStr") return extractXmlText(body).trim();
 
   const value = firstXmlTagText(body, "v") || firstXmlTagText(body, "t");
-  return decodeXmlEntities(value).trim();
+  return value.trim();
 }
 
 function firstXmlTagText(xml: string, tag: string): string {

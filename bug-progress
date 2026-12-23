@@ -215,7 +215,7 @@
   - Regression test: test/spreadsheet-shared-string-index.test.mjs "xlsx shared string lookup stays aligned when an earlier entry is an empty element" | C:/Users/hamed/AppData/Local/Temp/claude/s/171132671896/scratchpad/bh/art/h04/BH-20261223a-H04-03.patch
   - RED: cc9c85ce49f83266d0da67cc2d477cfaff360313; node --test --test-name-pattern "xlsx shared string lookup stays aligned when an earlier entry is an empty element" test/spreadsheet-shared-string-index.test.mjs; exit codes 1 and 1; same AssertionError both runs (output C:/Users/hamed/AppData/Local/Temp/claude/s/171132671896/scratchpad/bh/art/h04/BH-20261223a-H04-03.red1.txt, .red2.txt)
 
-- [ ] BH-20261223a-H04-04
+- [x] BH-20261223a-H04-04
   - Description: Formula string results are XML-decoded twice, so a cell that displays the literal text '&lt;br&gt;' is indexed as '<br>'. Shared strings are decoded once and are correct.
   - Location: src/files/documentText.ts:273 extractCellValue (decodes the value firstXmlTagText already decoded; readWorkbookSheets repeats this for sheet names)
   - Contract: XML 1.0 entity references are decoded once; the extracted text must equal the displayed cell value
