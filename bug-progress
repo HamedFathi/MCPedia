@@ -435,7 +435,7 @@
   - Regression test: test/opendocument-encrypted.test.mjs "password-protected OpenDocument files do not yield ciphertext as text" | BH-20261223a-H03-09.patch
   - RED: cc9c85ce49f83266d0da67cc2d477cfaff360313, node --test --test-name-pattern "password-protected OpenDocument files do not yield ciphertext as text" test/opendocument-encrypted.test.mjs, exits 1 and 1, same output: AssertionError [ERR_ASSERTION]: Expected values to be strictly equal: | + actual - expected | + '���\x1A�[�~�u��\x13\x03o�қ\x19@\x15�7\x07p\x17���Gʽ��\x02�\x12�e.^Ieۑ��^h�ʹ޴�x�*9g�\x7F E;!˄��]*!���HT>��k\x12�ek_�\n' + | +   '�t2���^��U�\x02��a\x05��?�L�\x197�4ÎJ\x17δ��Ҍ��\b�v�1��ft�\x1D;J)���E�\\��Z�Sh2?ͪhj����A����\x13Y�q�p�F��\x19�&�}Gm�\x02A9' | - '' | at TestContext.<anonymous> (file:///C:/Users/hamed/AppData/Local/Temp/claude/s/171132671896/scratchpad/bh/w03/test/opendocument-encrypted.test.mjs:37:10)
 
-- [ ] BH-20261223a-H16-01
+- [x] BH-20261223a-H16-01
   - Description: Initialize instructions and the stderr ready line advertise the search or tree tool even when mcp.tools disables it, so the model is told to call a tool that is not registered (-32602 not found).
   - Location: src/mcp/server.ts buildMcpPresentation (identityInstructions) and the startMcpServer ready log; both use every toolNames entry regardless of cfg.mcp.tools
   - Contract: src/config/defaults.ts:117-118 'false hides the indexed hybrid-search tool / live directory-tree tool'; the instructions claim to list the server's own 'trace-visible tools'

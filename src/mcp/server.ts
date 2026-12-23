@@ -26,6 +26,8 @@ export interface McpPresentation {
     search: string;
     tree: string;
   };
+  /** Names of the tools that are actually registered. */
+  enabledTools: string[];
 }
 
 /**
@@ -44,11 +46,20 @@ export function buildMcpPresentation(paths: RagPaths, cfg: Config): McpPresentat
   const toolNames = cfg.mcp.namespaceTools
     ? { search: `${toolPrefix}_search`, tree: `${toolPrefix}_tree` }
     : { search: "search", tree: "tree" };
+  const { search, tree } = cfg.mcp.tools;
+  const enabledTools = [...(search ? [toolNames.search] : []), ...(tree ? [toolNames.tree] : [])];
+  const toolList = enabledTools.map((name) => `"${name}"`).join(" and ");
+  const toolUses = [
+    ...(search ? [`${toolNames.search} for code or documentation content`] : []),
+    ...(tree ? [`${toolNames.tree} for repository structure`] : []),
+  ].join(" and ");
   const identityInstructions =
     `This MCP server is "${title}" with protocol ID "${cfg.mcp.name}". ` +
-    `Its trace-visible tools are "${toolNames.search}" and "${toolNames.tree}". ` +
+    (enabledTools.length
+      ? `Its trace-visible ${enabledTools.length > 1 ? "tools are" : "tool is"} ${toolList}. `
+      : "All of its tools are disabled in the configuration. ") +
     `It contains only the indexed files for the ${projectName} project. ` +
-    `Use ${toolNames.search} for code or documentation content and ${toolNames.tree} for repository structure. ` +
+    (toolUses ? `Use ${toolUses}. ` : "") +
     "When several MCPedia servers are connected, do not mix this project's results with another repository.";
   const instructions = cfg.mcp.instructions
     ? `${cfg.mcp.instructions}\n\n${identityInstructions}`
@@ -65,6 +76,7 @@ export function buildMcpPresentation(paths: RagPaths, cfg: Config): McpPresentat
     projectName,
     toolPrefix,
     toolNames,
+    enabledTools,
     responseHeader:
       `Project: ${title}\n` +
       `MCP server ID: ${cfg.mcp.name}\n` +
@@ -185,7 +197,7 @@ export async function startMcpServer(paths: RagPaths, cfg: Config): Promise<void
   const transport = new StdioServerTransport();
   await server.connect(transport);
   logger.info(
-    `MCP server "${presentation.serverInfo.title}" (${presentation.serverInfo.name}) ready on stdio for ${paths.root}; tools: ${Object.values(presentation.toolNames).join(", ")}`,
+    `MCP server "${presentation.serverInfo.title}" (${presentation.serverInfo.name}) ready on stdio for ${paths.root}; tools: ${presentation.enabledTools.join(", ") || "none"}`,
   );
 
   // Keep the process alive; log unexpected shutdowns to stderr.

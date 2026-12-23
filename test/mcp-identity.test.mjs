@@ -71,3 +71,26 @@ test("tool names can use an explicit trace prefix or legacy unprefixed mode", ()
     tree: "tree",
   });
 });
+
+test("MCP instructions mention only the tools enabled in the configuration", () => {
+  const paths = resolveRagPaths(path.resolve("fixtures/payments"));
+  const config = configSchema.parse({
+    mcp: { name: "paymentsKnowledge", tools: { search: false, tree: true } },
+  });
+  const { instructions } = buildMcpPresentation(paths, config);
+
+  assert.match(instructions, /payments_knowledge_tree/);
+  assert.doesNotMatch(instructions, /payments_knowledge_search/);
+});
+
+test("MCP instructions name no tool when every tool is disabled", () => {
+  const paths = resolveRagPaths(path.resolve("fixtures/payments"));
+  const config = configSchema.parse({
+    mcp: { name: "paymentsKnowledge", tools: { search: false, tree: false } },
+  });
+  const { enabledTools, instructions } = buildMcpPresentation(paths, config);
+
+  assert.deepEqual(enabledTools, []);
+  assert.doesNotMatch(instructions, /payments_knowledge_/);
+  assert.match(instructions, /tools are disabled/);
+});
