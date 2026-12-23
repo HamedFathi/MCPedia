@@ -43,7 +43,13 @@ export function fetchWithTimeout(timeoutMs: number): typeof fetch {
     const signal = AbortSignal.timeout(Math.min(timeoutMs, 2 ** 31 - 1));
     try {
       const response = await fetch(input, { ...init, signal });
-      return new Response(await response.text(), response);
+      const body = await response.text();
+      if (!response.ok) {
+        // The ollama package logs to stdout while reading failed responses, so throw its error shape here.
+        const message = ollamaErrorText(body) || `Error ${response.status}: ${response.statusText}`;
+        throw Object.assign(new Error(message), { status_code: response.status });
+      }
+      return new Response(body, response);
     } catch (error) {
       if (!signal.aborted) throw error;
       throw new Error(`no complete response within timeoutMs (${timeoutMs} ms); timeouts are not retried`, {
@@ -51,6 +57,16 @@ export function fetchWithTimeout(timeoutMs: number): typeof fetch {
       });
     }
   };
+}
+
+function ollamaErrorText(body: string): string {
+  try {
+    const { error } = JSON.parse(body);
+    if (typeof error === "string") return error;
+  } catch {
+    // Not JSON, for example a gateway's HTML page.
+  }
+  return body;
 }
 
 /** Hide URL credentials and rejected header values (API keys) in an error and its causes. */

@@ -175,7 +175,7 @@
   - Regression test: test/embedding-timeout.test.mjs "Ollama embedding request fails once timeoutMs elapses without a response" | BH-20261223a-H11-01.patch
   - RED: cc9c85ce49f83266d0da67cc2d477cfaff360313, node --test test/embedding-timeout.test.mjs, exits 1 and 1, both "AssertionError: Missing expected rejection."
 
-- [ ] BH-20261223a-H11-02
+- [x] BH-20261223a-H11-02
   - Description: When the Ollama endpoint returns a non-JSON error (for example an HTML 502 from a gateway), the ollama SDK calls console.log and the adapter does not contain it. The plain text line "Getting text from response" lands on stdout, corrupting the MCP stdio JSON-RPC stream and piped search output.
   - Location: src/providers/embeddings.ts:83-94, OllamaEmbeddings (SDK trigger: node_modules/ollama/dist/browser.mjs checkOk)
   - Contract: src/core/logger.ts:25 "keeps stdout reserved for results / MCP transport"; README mcp section says clients communicate over stdin/stdout; MCP stdio requires only valid MCP messages on stdout.
